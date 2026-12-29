@@ -1,0 +1,283 @@
+/* ═══════════════════════════════════════════════════════════
+   Panel de las pantallas de acceso: maqueta del club + reserva
+   de ejemplo. La luz del día sale de las variables --m-*, que
+   cambian según la hora elegida (clases .ph-luz-*).
+   ═══════════════════════════════════════════════════════════ */
+
+.ph {
+  --px: 0; --py: 0;
+  position: sticky;
+  top: 0;
+  order: -1;               /* va a la izquierda, pero en el HTML está después del formulario */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 4vh, 44px) clamp(20px, 3vw, 48px);
+  color: var(--m-tinta);
+  transition: color 0.9s;
+}
+
+/* ── Luz de cada hora ── */
+.ph-luz-manana {
+  --m-tinta: #17323b; --m-sombra: rgba(40, 70, 70, 0.2);
+  --m-cesped: #86bf5f; --m-franja: #94cb6c; --m-pasto: #a5cf7c; --m-pasto-izq: #7fae58; --m-pasto-der: #6b9a49;
+  --m-arcilla: #dd7a45; --m-arcilla-izq: #bb5f30; --m-arcilla-der: #a35027;
+  --m-terraza: #f7ead2; --m-terraza-izq: #dcc7a2; --m-terraza-der: #c8b189;
+  --m-agua: #4bbfd3; --m-agua-fondo: #2f9fb6;
+  --m-muro-izq: #fff6e3; --m-muro-der: #ead9b8; --m-techo-izq: #f2ab27; --m-techo-der: #cd8213;
+  --m-ventana: #8fb9bd; --m-copa: #5b9c58; --m-tierra-izq: #a97c51; --m-tierra-der: #8e643d;
+  --m-camino: #f3e3c3; --astro: #ffd15c; --halo: rgba(255, 209, 92, 0.45); --ax: 12%; --ay: 33%;
+}
+.ph-luz-dia {
+  --m-tinta: #0f3140; --m-sombra: rgba(20, 60, 70, 0.24);
+  --m-cesped: #6cb44d; --m-franja: #7cc25b; --m-pasto: #93c969; --m-pasto-izq: #6ea34a; --m-pasto-der: #5a8d3b;
+  --m-arcilla: #e07a3f; --m-arcilla-izq: #bd5d2a; --m-arcilla-der: #a44d20;
+  --m-terraza: #fdf4e1; --m-terraza-izq: #e0cfae; --m-terraza-der: #cbb891;
+  --m-agua: #25b4d6; --m-agua-fondo: #1191b4;
+  --m-muro-izq: #fffaf0; --m-muro-der: #eee0c4; --m-techo-izq: #f6b02a; --m-techo-der: #d48a15;
+  --m-ventana: #84b8c9; --m-copa: #479150; --m-tierra-izq: #ab7f55; --m-tierra-der: #90683f;
+  --m-camino: #f8ecd2; --astro: #fff0a8; --halo: rgba(255, 246, 190, 0.7); --ax: 82%; --ay: 24%;
+}
+.ph-luz-tarde {
+  --m-tinta: #fff5e8; --m-tinta-control: #2b1030; --m-sombra: rgba(50, 14, 40, 0.38);
+  --m-cesped: #8f9a45; --m-franja: #a0a74e; --m-pasto: #a99f52; --m-pasto-izq: #7f7440; --m-pasto-der: #c08a45;
+  --m-arcilla: #d9622f; --m-arcilla-izq: #93381f; --m-arcilla-der: #d2602a;
+  --m-terraza: #f4c795; --m-terraza-izq: #a9746a; --m-terraza-der: #eba768;
+  --m-agua: #58a3a8; --m-agua-fondo: #3b7f8c;
+  --m-muro-izq: #c98f7c; --m-muro-der: #ffd49a; --m-techo-izq: #b86a1c; --m-techo-der: #f6a324;
+  --m-ventana: #ffe08a; --m-copa: #6f7a3a; --m-tierra-izq: #6e4038; --m-tierra-der: #a8643c;
+  --m-camino: #f0bd87; --astro: #ffdf9e; --halo: rgba(255, 205, 130, 0.6); --ax: 90%; --ay: 47%;
+}
+.ph-luz-noche {
+  --m-tinta: #eef3ff; --m-sombra: rgba(2, 6, 20, 0.5);
+  --m-cesped: #2d6b57; --m-franja: #347661; --m-pasto: #2f5f59; --m-pasto-izq: #21474a; --m-pasto-der: #1a3a40;
+  --m-arcilla: #8a4a46; --m-arcilla-izq: #633338; --m-arcilla-der: #4f282f;
+  --m-terraza: #6f7796; --m-terraza-izq: #4c5373; --m-terraza-der: #3e4562;
+  --m-agua: #35c3dc; --m-agua-fondo: #2090b4;
+  --m-muro-izq: #7079a0; --m-muro-der: #565f86; --m-techo-izq: #c98a22; --m-techo-der: #96621a;
+  --m-ventana: #ffd774; --m-copa: #26594f; --m-tierra-izq: #2e3150; --m-tierra-der: #242641;
+  --m-camino: #7f86a3; --astro: #f5f1dc; --halo: rgba(220, 228, 255, 0.28); --ax: 80%; --ay: 22%;
+}
+
+/* ── Cielo: cuatro fondos que se cruzan por opacidad ── */
+.ph-cielo { position: absolute; inset: 0; z-index: -1; }
+.ph-cielo span { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; }
+.ph-cielo span.visible { opacity: 1; }
+.ph-cielo-manana { background: linear-gradient(180deg, #b5dde0 0%, #dcebdc 45%, #fbe3bd 100%); }
+.ph-cielo-dia { background: linear-gradient(180deg, #86cbe8 0%, #bfe5ee 55%, #e9f6ee 100%); }
+.ph-cielo-tarde { background: linear-gradient(180deg, #46264f 0%, #a23f4c 40%, #ea7a3c 72%, #f8b660 100%); }
+.ph-cielo-noche { background: linear-gradient(180deg, #0a1430 0%, #16264f 55%, #2b3d6e 100%); }
+
+.ph-astro {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  transform: translate(calc(var(--ax) + var(--px) * -14px), calc(var(--ay) + var(--py) * -10px));
+  transition: transform 1.2s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.ph-astro::before {
+  content: "";
+  position: absolute;
+  left: -27px; top: -27px;
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: var(--astro);
+  box-shadow: 0 0 60px 26px var(--halo);
+  transition: background-color 1s;
+}
+.ph-estrellas {
+  position: absolute; inset: 0 0 45%;
+  opacity: 0;
+  transition: opacity 1.2s;
+  background-image:
+    radial-gradient(1.4px 1.4px at 88% 8%, #fff 99%, transparent), radial-gradient(1px 1px at 27% 58%, #cfd9ff 99%, transparent),
+    radial-gradient(1.6px 1.6px at 58% 7%, #fff 99%, transparent), radial-gradient(1px 1px at 55% 44%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 66% 12%, #cfd9ff 99%, transparent), radial-gradient(1px 1px at 73% 66%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 92% 52%, #fff 99%, transparent), radial-gradient(1px 1px at 6% 72%, #fff 99%, transparent);
+}
+.ph-luz-noche .ph-estrellas { opacity: 0.9; }
+
+/* ── Texto ── */
+.ph-texto { max-width: 420px; }
+.ph-texto h2 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
+.ph-texto p { margin: 0; font-size: 0.95rem; }
+
+/* ── Escena ── */
+.ph-escena {
+  flex: 1;
+  min-height: 0;
+  margin: 4px -14px;
+  transform: translate(calc(var(--px) * 16px), calc(var(--py) * 10px));
+  transition: transform 0.35s ease-out;
+}
+.mq { display: block; width: 100%; height: 100%; overflow: visible; }
+.mq polygon, .mq path, .mq ellipse, .mq circle, .mq rect { transition: fill 0.9s; }
+
+.mq-sombra { fill: var(--m-sombra); }
+.mq-sombra-suelo { fill: var(--m-sombra); filter: blur(16px); }
+.mq-tierra .mq-izq { fill: var(--m-tierra-izq); }
+.mq-tierra .mq-der { fill: var(--m-tierra-der); }
+.mq-tierra .mq-sup { fill: none; }
+.mq-base .mq-sup, .mq-jardin .mq-sup, .mq-cesped .mq-sup { fill: var(--m-pasto); }
+.mq-base .mq-izq, .mq-jardin .mq-izq, .mq-cesped .mq-izq { fill: var(--m-pasto-izq); }
+.mq-base .mq-der, .mq-jardin .mq-der, .mq-cesped .mq-der { fill: var(--m-pasto-der); }
+.mq-cesped .mq-sup { fill: var(--m-cesped); }
+.mq-franja { fill: var(--m-franja); }
+.mq-arcilla .mq-sup { fill: var(--m-arcilla); }
+.mq-arcilla .mq-izq { fill: var(--m-arcilla-izq); }
+.mq-arcilla .mq-der { fill: var(--m-arcilla-der); }
+.mq-terraza .mq-sup, .mq-silla .mq-sup { fill: var(--m-terraza); }
+.mq-terraza .mq-izq, .mq-silla .mq-izq { fill: var(--m-terraza-izq); }
+.mq-terraza .mq-der, .mq-silla .mq-der { fill: var(--m-terraza-der); }
+.mq-silla .mq-sup { fill: #fff; }
+.mq-borde { fill: var(--m-camino); }
+.mq-camino { fill: var(--m-camino); }
+.mq-agua { fill: var(--m-agua); }
+.mq-agua-fondo { fill: var(--m-agua-fondo); }
+.mq-carril { stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.3; stroke-dasharray: 4 4; }
+.mq-muro .mq-izq { fill: var(--m-muro-izq); }
+.mq-muro .mq-der { fill: var(--m-muro-der); }
+.mq-muro .mq-sup { fill: var(--m-muro-der); }
+.mq-ventana { fill: var(--m-ventana); }
+.mq-techo-izq { fill: var(--m-techo-izq); }
+.mq-techo-der { fill: var(--m-techo-der); }
+.mq-remate { fill: var(--m-techo-izq); }
+.mq-linea, .mq-cancha-linea { fill: none; stroke: rgba(255, 255, 255, 0.88); stroke-width: 1.3; }
+.mq-red { fill: rgba(255, 255, 255, 0.35); }
+.mq-arco { fill: rgba(255, 255, 255, 0.18); stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+.mq-tronco { fill: #7a5636; }
+.mq-copa { fill: var(--m-copa); }
+.mq-copa-sombra { fill: rgba(0, 0, 0, 0.12); }
+.mq-cabeza { fill: #c98a62; }
+.mq-naranja .mq-cuerpo { fill: #f38d1e; }
+.mq-blanco .mq-cuerpo { fill: #fff; }
+.mq-balon { fill: #fff; }
+.mq-pelota-y { fill: #e9f25a; }
+.mq-estela { fill: rgba(255, 255, 255, 0.5); }
+.mq-sombrilla { fill: #f38d1e; }
+.mq-sombrilla-luz { fill: #fff3df; }
+.mq-decorado { pointer-events: none; }
+
+/* ── Parcelas: la elegida se levanta de la maqueta ── */
+.mq-parcela { cursor: pointer; }
+.mq-hueco { fill: var(--m-sombra); }
+.mq-alza { transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.mq-parcela.activa .mq-alza { transform: translateY(-13px); }
+@media (hover: hover) {
+  .mq-parcela:not(.activa):hover .mq-alza { transform: translateY(-6px); }
+}
+.mq-marcador { opacity: 0; transform: translateY(-12px) scale(0.6); transition: opacity 0.25s, transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.mq-marcador path { fill: #f38d1e; stroke: #fff; stroke-width: 2; }
+.mq-marcador circle { fill: #fff; }
+.mq-parcela.activa .mq-marcador { opacity: 1; transform: none; }
+
+/* ── Vida: solo se anima la parcela elegida, y solo si el sistema permite movimiento ── */
+@media (prefers-reduced-motion: no-preference) {
+.mq-persona { animation: mq-trote 0.9s ease-in-out infinite alternate paused; }
+.mq-pelota-x { animation: mq-peloteo 1.1s linear infinite alternate paused; }
+.mq-pelota-y { animation: mq-bote 1.1s cubic-bezier(0.2, 0.6, 0.8, 0.4) infinite paused; }
+.mq-balon { animation: mq-pase 1.4s ease-in-out infinite alternate paused; }
+.mq-nadador { animation: mq-nado 4.2s ease-in-out infinite alternate paused; }
+.ph-animado .activa :is(.mq-persona, .mq-pelota-x, .mq-pelota-y, .mq-balon, .mq-nadador) { animation-play-state: running; }
+.ph-tiquete-lugar { animation: ph-entra 0.45s ease-out; }
+}
+
+@keyframes mq-trote { to { transform: translate(4px, -2.5px); } }
+@keyframes mq-peloteo { from { transform: translate(27px, -23px); } to { transform: translate(-29px, 10px); } }
+@keyframes mq-bote { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(-20px); } }
+@keyframes mq-pase { to { transform: translate(-30px, 5px); } }
+@keyframes mq-nado { to { transform: translate(var(--nx), var(--ny)); } }
+
+/* ── Controles ── */
+.ph-control { position: relative; color: var(--m-tinta-control, var(--m-tinta)); transition: color 0.9s; }
+.ph-lugares { display: flex; gap: 4px; margin-bottom: 10px; }
+.ph-lugares button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ph-lugares button[aria-pressed="true"] { background: var(--m-tinta-control, var(--m-tinta)); color: #fff; }
+.ph-luz-noche .ph-lugares button[aria-pressed="true"] { color: #1b1630; }
+.ph-lugares button:not([aria-pressed="true"]):hover { background: rgba(127, 127, 127, 0.22); }
+.ph-lugares .ph-pausa { margin-left: auto; padding: 0; width: 34px; height: 34px; display: grid; place-items: center; font-size: 1.15rem; }
+
+.ph-tiquete {
+  display: flex;
+  align-items: stretch;
+  background: #fffdf8;
+  color: #2b2118;
+  border-radius: 14px;
+  /* Muescas de tiquete en la línea de corte */
+  --corte: 43%;
+  mask: radial-gradient(circle 8px at var(--corte) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle 8px at var(--corte) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+.ph-tiquete-lugar { flex: 0 0 var(--corte); box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; }
+.ph-tiquete-lugar strong { font-size: 1.02rem; line-height: 1.2; }
+.ph-tiquete-lugar span { font-size: 0.78rem; line-height: 1.3; color: #6d5d4d; margin-top: 3px; }
+@keyframes ph-entra { from { opacity: 0; transform: translateY(6px); } }
+
+.ph-horas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 14px 12px;
+  border-left: 2px dashed #e2d3bd;
+}
+.ph-horas button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 0;
+  background: transparent;
+  color: #5a4a3a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ph-horas button:hover { background: #f6ecdc; }
+.ph-horas button[aria-pressed="true"] { background: #f38d1e; color: #2b1600; }
+
+.ph button:focus-visible { outline: 3px solid #f38d1e; outline-offset: 2px; }
+.ph-horas button:focus-visible { outline-color: #2b2118; }
+
+@media (max-width: 1199.98px) and (min-width: 992px) {
+  .ph-tiquete { flex-direction: column; mask: none; }
+  .ph-tiquete-lugar { padding: 12px 14px 8px; }
+  .ph-horas { border-left: 0; border-top: 2px dashed #e2d3bd; padding: 8px; }
+  .ph-horas button { padding: 7px 0; }
+  .ph-lugares button { padding: 6px 9px; }
+}
+
+/* ── Tablet y móvil: franja superior; se toca la maqueta directamente ── */
+@media (max-width: 991.98px) {
+  .ph { --ax: 61% !important; --ay: 28% !important; position: relative; height: 220px; min-height: 0; padding: 0 24px; flex-direction: row; align-items: center; }
+  .ph-texto { flex: 1; min-width: 0; }
+  .ph-escena { flex: 0 0 46%; height: 210px; margin: 0; }
+  /* De los controles solo queda la pausa, en la esquina */
+  .ph-control { position: absolute; right: 8px; bottom: 8px; }
+  .ph-lugares { margin: 0; }
+  .ph-tiquete, .ph-lugares button:not(.ph-pausa) { display: none; }
+}
+@media (max-width: 575.98px) {
+  .ph { height: 168px; padding: 0 16px; }
+  .ph-texto h2 { font-size: 1.15rem; margin: 0; }
+  .ph-texto p { display: none; }
+  .ph-escena { flex-basis: 54%; height: 162px; }
+}
+
+/* Con movimiento reducido se conservan los cambios de color, sin desplazamientos */
+@media (prefers-reduced-motion: reduce) {
+  .ph-escena, .ph-astro, .mq-alza { transition: none; }
+  .mq-marcador { transition: opacity 0.25s; }
+}

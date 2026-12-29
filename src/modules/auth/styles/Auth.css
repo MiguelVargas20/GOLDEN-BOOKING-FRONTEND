@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    REGISTRO — responsive y compatible con modo oscuro (--gb-*)
-   Escritorio: imagen a la izquierda, formulario a la derecha.
-   Tablet/móvil: una columna, la imagen pasa a ser una franja.
+   Escritorio: maqueta (PanelReserva.css) a la izquierda, formulario a la derecha.
+   Tablet/móvil: una columna, la maqueta pasa a ser una franja.
    ═══════════════════════════════════════════════════════════ */
 
 .rg-pagina {
@@ -11,21 +11,6 @@
   background: var(--bs-body-bg, #fff);
   color: var(--gb-text-primary);
 }
-
-/* ── Imagen decorativa ── */
-.rg-imagen {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  background: linear-gradient(180deg, rgba(20, 16, 10, 0.1), rgba(20, 16, 10, 0.75)),
-              url("../../../assets/aaaa.jpg") center / cover no-repeat;
-  display: flex;
-  align-items: flex-end;
-  padding: 48px;
-}
-.rg-imagen-texto { color: #fff; max-width: 420px; }
-.rg-imagen-texto h2 { font-weight: 800; font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.15; margin: 0 0 8px; }
-.rg-imagen-texto p { margin: 0; opacity: 0.9; }
 
 /* ── Formulario ── */
 .rg-lado-form { display: flex; justify-content: center; padding: 32px clamp(16px, 4vw, 56px) 48px; }
@@ -129,16 +114,12 @@
 
 /* ── Tablet y móvil: una columna ── */
 @media (max-width: 991.98px) {
-  .rg-pagina { grid-template-columns: 1fr; }
-  .rg-imagen { position: relative; height: 180px; padding: 20px 24px; }
-  .rg-imagen-texto h2 { font-size: 1.4rem; }
+  .rg-pagina { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .rg-lado-form { padding-top: 20px; }
 }
 
 @media (max-width: 575.98px) {
   .rg-rejilla { grid-template-columns: 1fr; }
-  .rg-imagen { height: 130px; }
-  .rg-imagen-texto p { display: none; }
   .rg-form fieldset { padding: 14px 14px 4px; }
   .rg-logo { height: 44px; }
 }
