@@ -40,7 +40,7 @@
   --m-agua: #25b4d6; --m-agua-fondo: #1191b4;
   --m-muro-izq: #fffaf0; --m-muro-der: #eee0c4; --m-techo-izq: #f6b02a; --m-techo-der: #d48a15;
   --m-ventana: #84b8c9; --m-copa: #479150; --m-tierra-izq: #ab7f55; --m-tierra-der: #90683f;
-  --m-camino: #f8ecd2; --astro: #fff0a8; --halo: rgba(255, 246, 190, 0.7); --ax: 82%; --ay: 24%;
+  --m-camino: #f8ecd2; --astro: #fff0a8; --halo: rgba(255, 246, 190, 0.7); --ax: 85%; --ay: 32%;
 }
 .ph-luz-tarde {
   --m-tinta: #fff5e8; --m-tinta-control: #2b1030; --m-sombra: rgba(50, 14, 40, 0.38);
@@ -60,7 +60,7 @@
   --m-agua: #35c3dc; --m-agua-fondo: #2090b4;
   --m-muro-izq: #7079a0; --m-muro-der: #565f86; --m-techo-izq: #c98a22; --m-techo-der: #96621a;
   --m-ventana: #ffd774; --m-copa: #26594f; --m-tierra-izq: #2e3150; --m-tierra-der: #242641;
-  --m-camino: #7f86a3; --astro: #f5f1dc; --halo: rgba(220, 228, 255, 0.28); --ax: 80%; --ay: 22%;
+  --m-camino: #7f86a3; --astro: #f5f1dc; --halo: rgba(220, 228, 255, 0.28); --ax: 85%; --ay: 32%;
 }
 
 /* ── Cielo: cuatro fondos que se cruzan por opacidad ── */

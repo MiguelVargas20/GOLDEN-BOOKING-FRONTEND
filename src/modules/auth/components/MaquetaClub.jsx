@@ -195,7 +195,7 @@ const PARCELAS = [
  */
 export default function MaquetaClub({ activo, onElegir }) {
   return (
-    <svg className="mq" viewBox="-206 -118 412 372" aria-hidden="true" focusable="false">
+    <svg className="mq" viewBox="-206 -144 412 398" aria-hidden="true" focusable="false">
       <ellipse className="mq-sombra-suelo" cx="0" cy="146" rx="186" ry="96" />
       <Caja x1={0} y1={0} x2={10} y2={10} z1={-0.75} z2={-0.4} clase="mq-tierra" />
       <Caja x1={0} y1={0} x2={10} y2={10} z1={-0.4} z2={0} clase="mq-base" />
