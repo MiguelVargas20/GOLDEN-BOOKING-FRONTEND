@@ -28,3 +28,6 @@ dist-ssr
 .env.local
 .env.production
 .env.developmentz
+
+# Descargas que generan las pruebas de Cypress
+cypress/downloads/
