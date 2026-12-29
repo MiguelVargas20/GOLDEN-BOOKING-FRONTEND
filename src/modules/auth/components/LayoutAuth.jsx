@@ -1,23 +1,19 @@
 import { Link } from "react-router-dom";
 import { BsArrowLeft } from "react-icons/bs";
 import logo from "../../../assets/LOGO.png";
+import AvisoServidor from "../../../shared/components/AvisoServidor";
+import PanelCasita from "./PanelCasita";
 import "../styles/Auth.css";
 
 /**
  * Plantilla común de las pantallas de acceso (login, registro, olvidé mi
- * contraseña, restablecer y verificar cuenta): imagen a un lado y contenido
- * al otro. En tablet y móvil la imagen pasa a ser una franja superior.
+ * contraseña, restablecer y verificar cuenta): la casita del logo a
+ * un lado y contenido al otro. En tablet y móvil pasa a ser una franja superior.
+ * El formulario va primero en el HTML para que el teclado llegue antes a él.
  */
 export default function LayoutAuth({ titulo, subtitulo, volver, ancho = "normal", fraseImagen, children }) {
   return (
     <div className="rg-pagina">
-      <aside className="rg-imagen" aria-hidden="true">
-        <div className="rg-imagen-texto">
-          <h2>{fraseImagen?.titulo || "Experiencias inolvidables"}</h2>
-          <p>{fraseImagen?.texto || "Reserva canchas y habitaciones en un solo lugar."}</p>
-        </div>
-      </aside>
-
       <main className="rg-lado-form">
         <div className={`rg-contenido ${ancho === "angosto" ? "rg-angosto" : ""}`}>
           {volver && <Link to={volver.a} className="rg-volver"><BsArrowLeft /> {volver.texto}</Link>}
@@ -26,9 +22,13 @@ export default function LayoutAuth({ titulo, subtitulo, volver, ancho = "normal"
             <h1>{titulo}</h1>
             {subtitulo && <p>{subtitulo}</p>}
           </header>
+          <AvisoServidor />
           {children}
         </div>
       </main>
+
+      <PanelCasita titulo={fraseImagen?.titulo || "Experiencias inolvidables"}
+        texto={fraseImagen?.texto || "Reserva canchas y habitaciones en un solo lugar."} />
     </div>
   );
 }

@@ -1,0 +1,196 @@
+/* ═══════════════════════════════════════════════════════════
+   Panel de las pantallas de acceso: la casita del logo bajo el
+   cielo de la hora real. Los colores salen de las variables --c-*,
+   que cambian con la fase del día (.pc-amanecer, .pc-dia...).
+   ═══════════════════════════════════════════════════════════ */
+
+.pc {
+  --px: 0; --py: 0;
+  container-type: size;
+  position: sticky;
+  top: 0;
+  order: -1;               /* va a la izquierda, pero en el HTML está después del formulario */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 460px;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 4vh, 44px) clamp(20px, 3vw, 48px) clamp(12px, 3vh, 36px);
+  color: var(--c-tinta);
+  transition: color 0.9s;
+}
+
+/* ── Colores de cada fase ── */
+.pc-amanecer {
+  --c-tinta: #17323b; --c-sombra: rgba(60, 60, 60, 0.2);
+  --c-pasto: #a5cf7c; --c-pasto-izq: #7fae58; --c-pasto-der: #96b45c;
+  --c-tierra-izq: #a97c51; --c-tierra-der: #bd8a58; --c-camino: #f6e3c0;
+  --c-piedra: #f0e6d4; --c-piedra-izq: #d9c9ae; --c-piedra-der: #c9b797;
+  --c-muro-izq: #fff3dc; --c-muro-der: #ecd7b4; --c-techo-izq: #f4ae2a; --c-techo-der: #cf8514; --c-alero: #a3640c;
+  --c-ventana: #94babd; --c-puerta: #a3482c; --c-agua: #7cc7cf;
+  --c-verde: #5f9f58; --c-cerezo: #f2a0ac;
+}
+.pc-dia {
+  --c-tinta: #0f3140; --c-sombra: rgba(20, 60, 70, 0.22);
+  --c-pasto: #93cb68; --c-pasto-izq: #6ea549; --c-pasto-der: #5c903c;
+  --c-tierra-izq: #ab7f55; --c-tierra-der: #90683f; --c-camino: #f8ecd2;
+  --c-piedra: #f7f1e4; --c-piedra-izq: #ddd2bd; --c-piedra-der: #c8bca4;
+  --c-muro-izq: #fffaf0; --c-muro-der: #eee0c4; --c-techo-izq: #f8b52c; --c-techo-der: #d88e16; --c-alero: #a8690e;
+  --c-ventana: #84b8c9; --c-puerta: #b04a2a; --c-agua: #3bbad6;
+  --c-verde: #4b9852; --c-cerezo: #f59bb0;
+}
+.pc-atardecer {
+  --c-tinta: #fff5e8; --c-sombra: rgba(50, 14, 40, 0.34);
+  --c-pasto: #a99f52; --c-pasto-izq: #7f7440; --c-pasto-der: #c48e47;
+  --c-tierra-izq: #6e4038; --c-tierra-der: #a8643c; --c-camino: #f3c48e;
+  --c-piedra: #f0c79a; --c-piedra-izq: #a97a72; --c-piedra-der: #eab07a;
+  --c-muro-izq: #c98f7c; --c-muro-der: #ffd8a2; --c-techo-izq: #bd6f1d; --c-techo-der: #f9a928; --c-alero: #7c3f1c;
+  --c-ventana: #8d6470; --c-puerta: #8a2f2a; --c-agua: #6fa6a6;
+  --c-verde: #77803c; --c-cerezo: #ee8580;
+}
+.pc-noche {
+  --c-tinta: #eef3ff; --c-sombra: rgba(2, 6, 20, 0.45);
+  --c-pasto: #2f655a; --c-pasto-izq: #214a4a; --c-pasto-der: #1a3c41;
+  --c-tierra-izq: #2e3150; --c-tierra-der: #242641; --c-camino: #858ba6;
+  --c-piedra: #7e86a5; --c-piedra-izq: #565e80; --c-piedra-der: #464d6d;
+  --c-muro-izq: #7a83aa; --c-muro-der: #5d668e; --c-techo-izq: #d39327; --c-techo-der: #9c671b; --c-alero: #5e3d16;
+  --c-ventana: #333c63; --c-puerta: #6e2f35; --c-agua: #2b7fa6;
+  --c-verde: #29604f; --c-cerezo: #a96684;
+}
+
+/* ── Cielo: cuatro fondos que se cruzan por opacidad ── */
+.pc-cielo { position: absolute; inset: 0; z-index: -1; }
+.pc-cielo span { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.pc-cielo span.visible { opacity: 1; }
+.pc-cielo-amanecer { background: linear-gradient(180deg, #a9d6de 0%, #dfe9d8 42%, #ffd9ae 78%, #ffc59a 100%); }
+.pc-cielo-dia { background: linear-gradient(180deg, #7cc6e7 0%, #b9e2ee 55%, #e6f5ee 100%); }
+.pc-cielo-atardecer { background: linear-gradient(180deg, #46264f 0%, #a23f4c 40%, #ea7a3c 72%, #f8b660 100%); }
+.pc-cielo-noche { background: linear-gradient(180deg, #0a1430 0%, #16264f 55%, #2b3d6e 100%); }
+
+.pc-estrellas {
+  position: absolute; inset: 0 0 35%;
+  opacity: 0;
+  transition: opacity 1.4s;
+  background-image:
+    radial-gradient(1.4px 1.4px at 88% 8%, #fff 99%, transparent), radial-gradient(1px 1px at 17% 58%, #cfd9ff 99%, transparent),
+    radial-gradient(1.6px 1.6px at 70% 6%, #fff 99%, transparent), radial-gradient(1px 1px at 9% 44%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 79% 17%, #cfd9ff 99%, transparent), radial-gradient(1px 1px at 83% 61%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 93% 42%, #fff 99%, transparent), radial-gradient(1px 1px at 6% 78%, #fff 99%, transparent),
+    radial-gradient(1.3px 1.3px at 26% 38%, #fff 99%, transparent), radial-gradient(1px 1px at 74% 36%, #cfd9ff 99%, transparent);
+}
+.pc-noche .pc-estrellas { opacity: 0.9; }
+
+/* ── Rueda del día: el sol arriba y la luna en el lado opuesto ── */
+.pc-rueda {
+  --radio: min(41cqw, 40cqh);
+  --astro: clamp(46px, 11cqw, 68px);
+  position: absolute;
+  left: 50%; top: 66%;
+  width: 0; height: 0;
+  transform: translate(calc(var(--px) * -16px), calc(var(--py) * -10px)) rotate(var(--giro));
+  transition: transform 1.6s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+.pc-sol, .pc-luna {
+  position: absolute;
+  left: calc(var(--astro) / -2);
+  width: var(--astro); height: var(--astro);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 1s;
+}
+.pc-sol { top: calc(var(--radio) * -1 - var(--astro) / 2); background: #ffe28a; box-shadow: 0 0 64px 28px rgba(255, 226, 138, 0.55); }
+.pc-luna {
+  top: calc(var(--radio) - var(--astro) / 2);
+  /* Manchas de la luna */
+  background:
+    radial-gradient(circle at 34% 38%, #ddd8c0 0 11%, transparent 12%),
+    radial-gradient(circle at 64% 60%, #e2ddc7 0 15%, transparent 16%),
+    radial-gradient(circle at 62% 26%, #e2ddc7 0 7%, transparent 8%),
+    #f5f1dc;
+  box-shadow: 0 0 60px 22px rgba(220, 228, 255, 0.26);
+}
+.pc-sol.visible, .pc-luna.visible { opacity: 1; }
+
+/* ── Texto ── */
+.pc-texto { max-width: 420px; }
+.pc-texto h2 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
+.pc-texto p { margin: 0; font-size: 0.95rem; }
+
+/* ── Casita ── */
+.pc-escena {
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+  transform: translate(calc(var(--px) * 12px), calc(var(--py) * 8px));
+  transition: transform 0.35s ease-out;
+}
+.cs { display: block; width: 100%; height: 100%; overflow: visible; }
+.cs polygon, .cs path, .cs circle, .cs rect { transition: fill 0.9s; }
+
+/* Cada piso se mueve un poco más que el de abajo: da sensación de volumen */
+.cs-piso {
+  transform: translate(calc(var(--px) * (var(--nivel) + 0.4) * 2.6px), calc(var(--py) * var(--nivel) * 1.4px));
+  transition: transform 0.45s ease-out;
+}
+.cs-edificio { cursor: pointer; }
+
+.cs-sombra { fill: var(--c-sombra); }
+.cs-sombra-suelo { fill: var(--c-sombra); filter: blur(12px); }
+.cs-tierra .cs-izq { fill: var(--c-tierra-izq); }
+.cs-tierra .cs-der { fill: var(--c-tierra-der); }
+.cs-tierra .cs-sup { fill: none; }
+.cs-pasto .cs-sup { fill: var(--c-pasto); }
+.cs-pasto .cs-izq { fill: var(--c-pasto-izq); }
+.cs-pasto .cs-der { fill: var(--c-pasto-der); }
+.cs-piedra .cs-sup, .cs-orilla { fill: var(--c-piedra); }
+.cs-piedra .cs-izq { fill: var(--c-piedra-izq); }
+.cs-piedra .cs-der { fill: var(--c-piedra-der); }
+.cs-muro .cs-izq { fill: var(--c-muro-izq); }
+.cs-muro .cs-der, .cs-muro .cs-sup { fill: var(--c-muro-der); }
+.cs-muro-sombra { fill: rgba(60, 30, 20, 0.16); pointer-events: none; }
+.cs-camino { fill: var(--c-camino); }
+.cs-agua { fill: var(--c-agua); }
+.cs-techo-izq { fill: var(--c-techo-izq); }
+.cs-techo-der { fill: var(--c-techo-der); }
+.cs-remate { fill: var(--c-techo-izq); }
+.cs-alero { fill: var(--c-alero); }
+.cs-teja line { stroke: var(--c-alero); stroke-opacity: 0.32; stroke-width: 0.9; }
+.cs-puerta { fill: var(--c-puerta); }
+.cs-tronco { fill: #7a5636; }
+.cs-verde .cs-copa { fill: var(--c-verde); }
+.cs-cerezo .cs-copa { fill: var(--c-cerezo); }
+.cs-copa-sombra { fill: rgba(40, 10, 40, 0.1); }
+
+/* ── Luces: se encienden al caer la tarde, con un clic, o al pasar por una ventana ── */
+.cs-ventana { fill: var(--c-ventana); }
+.pc-encendida .cs-ventana { fill: #ffd774; }
+.cs-ventana:hover { fill: #ffe9a8; transition-duration: 0.1s !important; transition-delay: 0s !important; }
+.cs-farol { fill: #d9482b; }
+.pc-encendida .cs-farol { fill: #ff8a4a; }
+.cs-farol-hilo { stroke: var(--c-alero); stroke-width: 0.8; }
+.cs-farol-halo { fill: rgba(255, 176, 90, 0.34); opacity: 0; transition: opacity 0.9s; }
+.cs-luz-suelo { fill: rgba(255, 208, 110, 0.32); filter: blur(7px); opacity: 0; transition: opacity 0.9s; pointer-events: none; }
+.pc-encendida :is(.cs-farol-halo, .cs-luz-suelo) { opacity: 1; }
+
+/* ── Tablet y móvil: franja superior ── */
+@media (max-width: 991.98px) {
+  .pc { position: relative; height: 220px; min-height: 0; padding: 0 24px; flex-direction: row; align-items: center; }
+  .pc-texto { flex: 1; min-width: 0; }
+  .pc-estrellas { left: 52%; }
+  .pc-escena { flex: 0 0 44%; height: 212px; margin: 0; }
+  .pc-rueda { --radio: 118px; --astro: 44px; left: 76%; top: 74%; }
+}
+@media (max-width: 575.98px) {
+  .pc { height: 172px; padding: 0 16px; }
+  .pc-texto h2 { font-size: 1.15rem; margin: 0; }
+  .pc-texto p { display: none; }
+  .pc-escena { flex-basis: 50%; height: 166px; }
+  .pc-rueda { --radio: 88px; --astro: 34px; }
+}
+
+/* Con movimiento reducido se conservan los cambios de color, sin desplazamientos */
+@media (prefers-reduced-motion: reduce) {
+  .pc-escena, .pc-rueda, .cs-piso { transition: none; }
+}
