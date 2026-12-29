@@ -1,4 +1,4 @@
-// Geometría de la maqueta del club: convierte coordenadas del terreno (x, y, z)
+// Geometría de la casita: convierte coordenadas del terreno (x, y, z)
 // en puntos del SVG con proyección isométrica. x baja hacia la derecha,
 // y baja hacia la izquierda y z es la altura.
 const U = 22; // px por unidad de terreno

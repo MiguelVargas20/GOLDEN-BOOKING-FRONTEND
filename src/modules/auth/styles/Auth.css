@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    REGISTRO — responsive y compatible con modo oscuro (--gb-*)
-   Escritorio: maqueta (PanelReserva.css) a la izquierda, formulario a la derecha.
-   Tablet/móvil: una columna, la maqueta pasa a ser una franja.
+   Escritorio: casita (PanelCasita.css) a la izquierda, formulario a la derecha.
+   Tablet/móvil: una columna, la casita pasa a ser una franja.
    ═══════════════════════════════════════════════════════════ */
 
 .rg-pagina {

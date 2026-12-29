@@ -2,12 +2,12 @@ import { Link } from "react-router-dom";
 import { BsArrowLeft } from "react-icons/bs";
 import logo from "../../../assets/LOGO.png";
 import AvisoServidor from "../../../shared/components/AvisoServidor";
-import PanelReserva from "./PanelReserva";
+import PanelCasita from "./PanelCasita";
 import "../styles/Auth.css";
 
 /**
  * Plantilla común de las pantallas de acceso (login, registro, olvidé mi
- * contraseña, restablecer y verificar cuenta): maqueta interactiva del club a
+ * contraseña, restablecer y verificar cuenta): la casita del logo a
  * un lado y contenido al otro. En tablet y móvil pasa a ser una franja superior.
  * El formulario va primero en el HTML para que el teclado llegue antes a él.
  */
@@ -27,7 +27,7 @@ export default function LayoutAuth({ titulo, subtitulo, volver, ancho = "normal"
         </div>
       </main>
 
-      <PanelReserva titulo={fraseImagen?.titulo || "Experiencias inolvidables"}
+      <PanelCasita titulo={fraseImagen?.titulo || "Experiencias inolvidables"}
         texto={fraseImagen?.texto || "Reserva canchas y habitaciones en un solo lugar."} />
     </div>
   );
