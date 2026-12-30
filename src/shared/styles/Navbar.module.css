@@ -11,7 +11,6 @@
   gap: 0 12px;
   background: var(--gb-surface);
   border-bottom: 1px solid var(--gb-border);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 /* Un poco translúcida: al bajar se intuye el contenido que pasa por detrás */
 @supports (backdrop-filter: blur(1px)) and (background: color-mix(in srgb, red, blue)) {
@@ -253,7 +252,12 @@
 
 /* ── Móvil y tablet ───────────────────────────────────────── */
 @media (max-width: 991.98px) {
-  .desplegado { order: 3; flex-basis: 100%; }
+  /* Se abre por encima del contenido: antes lo empujaba hacia abajo */
+  .desplegado {
+    position: absolute; inset: 100% 0 auto; padding-inline: clamp(12px, 3vw, 40px);
+    background: var(--gb-surface); border-bottom: 1px solid var(--gb-border); box-shadow: var(--gb-sombra-alta);
+  }
+  .desplegado:global(.collapsing) { transition: height 0.26s var(--gb-curva); }
   /* Si el menú es más alto que la pantalla, se desplaza por dentro */
   .opciones { max-height: calc(100dvh - var(--gb-alto-barra)); overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 16px; gap: 2px; }
   .opcion[data-actual="true"]:global(.nav-link),

@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { conTransicion } from '../utils/transicion';
 
 const ThemeContext = createContext();
 
@@ -12,7 +13,8 @@ export const ThemeProvider = ({ children }) => {
         return savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
     });
 
-    useEffect(() => {
+    // Antes de pintar: así no se ve un instante con el tema anterior
+    useLayoutEffect(() => {
         const root = document.documentElement;
         
         if (isDarkMode) {
@@ -24,7 +26,13 @@ export const ThemeProvider = ({ children }) => {
         }
     }, [isDarkMode]);
 
-    const toggleTheme = () => setIsDarkMode(!isDarkMode);
+    // Toda la página cambia a la vez: mientras dura, animaciones.css apaga las
+    // transiciones sueltas de cada pieza, que antes iban a destiempo.
+    const toggleTheme = () => {
+        const root = document.documentElement;
+        root.setAttribute('data-cambio-tema', '');
+        conTransicion(() => setIsDarkMode((oscuro) => !oscuro)).then(() => root.removeAttribute('data-cambio-tema'));
+    };
 
     return (
         <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>

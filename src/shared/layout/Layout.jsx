@@ -11,10 +11,8 @@ import "./Layout.css";
  * Plantilla de las pantallas con sesión: barra de navegación (fija arriba),
  * contenido de la ruta y pie de página.
  *
- * El contenido lleva key={pathname}: React lo monta de nuevo en cada ruta y así
- * vuelve a correr la animación de entrada (.gb-pagina en animaciones.css).
- * Suspense va POR FUERA de esa key: mientras se descarga el código de la
- * pantalla nueva se sigue viendo la anterior, sin parpadeo.
+ * El paso de una pantalla a otra se anima en useRutaVisible; aquí la key solo
+ * hace que cada ruta empiece de cero.
  */
 export default function Layout() {
   // Avisos en vivo de reservas para el admin (no hace nada para clientes)
@@ -28,7 +26,7 @@ export default function Layout() {
       <AvisoDemo />
       <main className="content" id="contenido" tabIndex={-1}>
         <Suspense fallback={<LoadingSpinner />}>
-          <div key={pathname} className="gb-pagina"><Outlet /></div>
+          <div key={pathname}><Outlet /></div>
         </Suspense>
       </main>
       <Footer />

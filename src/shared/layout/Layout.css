@@ -7,9 +7,11 @@
   background-color: var(--bs-body-bg);
 }
 
-.barra-fija { position: sticky; top: 0; z-index: 1030; }
+/* Con nombre propio: al cambiar de pantalla la barra no se funde, queda quieta */
+.barra-fija { position: sticky; top: 0; z-index: 1030; view-transition-name: barra; }
 
-.content { min-width: 0; outline: none; }
+/* El pie empieza siempre fuera de la vista: no salta cuando llegan los datos */
+.content { min-width: 0; min-height: calc(100dvh - var(--gb-alto-barra)); outline: none; }
 
 /* Primer elemento al que llega el teclado: permite saltarse el menú */
 .saltar-contenido {

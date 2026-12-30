@@ -1,6 +1,6 @@
 // 1. LIBRERÍAS Y ESTILOS GLOBALES
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes, Navigate, useParams } from 'react-router-dom';
+import { Suspense, useEffect } from 'react';
+import { BrowserRouter, createRoutesFromElements, Route, Navigate, useParams, useRoutes } from 'react-router-dom';
 
 // 2. CONTEXTOS Y COMPONENTES DE CONTROL
 import { ThemeProvider } from './shared/context/ThemeContext';
@@ -8,92 +8,95 @@ import Layout from './shared/layout/Layout.jsx';
 import RutaProtegida from './shared/components/RutaProteccion.jsx';
 import CambioDeRuta from './shared/layout/CambioDeRuta.jsx';
 import LoadingSpinner from './shared/components/LoadingSpinner.jsx';
+import { useAuth } from './shared/context/AuthContext.jsx';
+import { useRutaVisible } from './shared/layout/useRutaVisible.js';
+import { perezosa, precargar } from './shared/utils/perezosa.js';
 
 // 3. VISTAS / PÁGINAS DEL SISTEMA
-// Se descargan cuando se abren (lazy): la primera carga trae solo el login y
-// lo común, en vez de toda la app de una vez.
+// Se descargan aparte: la primera carga trae solo el login y lo común. Las demás
+// se van bajando cuando el navegador está libre (ver PRECARGA) o al abrirlas.
 
 // Módulo: Autenticación (Públicas)
 import Login from './modules/auth/pages/Login.jsx';
-const Register = lazy(() => import('./modules/auth/pages/Register.jsx'));
-const Forgot = lazy(() => import('./modules/auth/pages/Forgot.jsx'));
+const Register = perezosa(() => import('./modules/auth/pages/Register.jsx'));
+const Forgot = perezosa(() => import('./modules/auth/pages/Forgot.jsx'));
 
 // Módulo: General / Dashboard (Privadas)
-const Inicio = lazy(() => import('./modules/home/pages/Inicio.jsx'));
-const Contactos = lazy(() => import('./modules/mensajes/pages/Contactos.jsx'));
+const Inicio = perezosa(() => import('./modules/home/pages/Inicio.jsx'));
+const Contactos = perezosa(() => import('./modules/mensajes/pages/Contactos.jsx'));
 
 // Módulo: Reservas Deportivas (Clientes / Admin)
-const ReservasD = lazy(() => import('./modules/reservasDeportivas/pages/ReservasD.jsx'));
-const ReservasDCatalogo = lazy(() => import('./modules/reservasDeportivas/pages/ReservasDCatalogo.jsx'));
-const ReservarEspacioD = lazy(() => import('./modules/reservasDeportivas/pages/ReservarEspacioD.jsx'));
-const ReservasDSolicitadas = lazy(() => import('./modules/reservasDeportivas/pages/ReservasDSolicitadas.jsx'));
-const GestionarReservas = lazy(() => import('./modules/reservasDeportivas/pages/GestionarReservas.jsx'));
-const GestionEspacios = lazy(() => import('./modules/reservasDeportivas/pages/GestionEspacios.jsx'));
+const ReservasD = perezosa(() => import('./modules/reservasDeportivas/pages/ReservasD.jsx'));
+const ReservasDCatalogo = perezosa(() => import('./modules/reservasDeportivas/pages/ReservasDCatalogo.jsx'));
+const ReservarEspacioD = perezosa(() => import('./modules/reservasDeportivas/pages/ReservarEspacioD.jsx'));
+const ReservasDSolicitadas = perezosa(() => import('./modules/reservasDeportivas/pages/ReservasDSolicitadas.jsx'));
+const GestionarReservas = perezosa(() => import('./modules/reservasDeportivas/pages/GestionarReservas.jsx'));
+const GestionEspacios = perezosa(() => import('./modules/reservasDeportivas/pages/GestionEspacios.jsx'));
 
 // Módulo: Habitaciones (catálogo y detalle para todos; gestión, creación y tipos para ADMIN)
-const CatalogoHabitaciones = lazy(() => import('./modules/habitaciones/pages/CatalogoHabitaciones.jsx'));
-const DetalleHabitacion = lazy(() => import('./modules/habitaciones/pages/DetalleHabitacion.jsx'));
-const GestionHabitaciones = lazy(() => import('./modules/habitaciones/pages/GestionHabitaciones.jsx'));
-const CrearHabitacion = lazy(() => import('./modules/habitaciones/pages/CrearHabitacion.jsx'));
-const TiposHabitacion = lazy(() => import('./modules/habitaciones/pages/TiposHabitacion.jsx'));
+const CatalogoHabitaciones = perezosa(() => import('./modules/habitaciones/pages/CatalogoHabitaciones.jsx'));
+const DetalleHabitacion = perezosa(() => import('./modules/habitaciones/pages/DetalleHabitacion.jsx'));
+const GestionHabitaciones = perezosa(() => import('./modules/habitaciones/pages/GestionHabitaciones.jsx'));
+const CrearHabitacion = perezosa(() => import('./modules/habitaciones/pages/CrearHabitacion.jsx'));
+const TiposHabitacion = perezosa(() => import('./modules/habitaciones/pages/TiposHabitacion.jsx'));
 
 // Módulo: Reservas Hoteleras (solo reservas: las del cliente y la gestión del ADMIN)
-const MisReservasHotel = lazy(() => import('./modules/reservasHoteleras/pages/MisReservasHotel.jsx'));
-const GestionarReservasHotel = lazy(() => import('./modules/reservasHoteleras/pages/GestionarReservasHotel.jsx'));
+const MisReservasHotel = perezosa(() => import('./modules/reservasHoteleras/pages/MisReservasHotel.jsx'));
+const GestionarReservasHotel = perezosa(() => import('./modules/reservasHoteleras/pages/GestionarReservasHotel.jsx'));
 
 // Módulo: Recepción (ADMIN reserva a nombre de un cliente)
-const NuevaReservaCliente = lazy(() => import('./modules/recepcion/pages/NuevaReservaCliente.jsx'));
+const NuevaReservaCliente = perezosa(() => import('./modules/recepcion/pages/NuevaReservaCliente.jsx'));
 
 
 // Módulo: Gestión de Usuarios (Exclusivo ADMIN)
-const UsuariosH = lazy(() => import('./modules/usuarios/pages/UsuariosH.jsx'));
-const UsuariosE = lazy(() => import('./modules/usuarios/pages/UsuariosE.jsx'));
-const UsuariosC = lazy(() => import('./modules/usuarios/pages/UsuariosC.jsx'));
-const MiPerfil = lazy(() => import('./modules/usuarios/pages/MiPerfil.jsx'));
+const UsuariosH = perezosa(() => import('./modules/usuarios/pages/UsuariosH.jsx'));
+const UsuariosE = perezosa(() => import('./modules/usuarios/pages/UsuariosE.jsx'));
+const UsuariosC = perezosa(() => import('./modules/usuarios/pages/UsuariosC.jsx'));
+const MiPerfil = perezosa(() => import('./modules/usuarios/pages/MiPerfil.jsx'));
 
 // Módulo: Calendario de ocupación y reportes (Exclusivo ADMIN)
-const CalendarioOcupacion = lazy(() => import('./modules/calendario/pages/CalendarioOcupacion.jsx'));
-const Reportes = lazy(() => import('./modules/reportes/pages/Reportes.jsx'));
+const CalendarioOcupacion = perezosa(() => import('./modules/calendario/pages/CalendarioOcupacion.jsx'));
+const Reportes = perezosa(() => import('./modules/reportes/pages/Reportes.jsx'));
 
 // Módulo: Consumos (cargos a la reserva o a la cuenta de socio), eventos y socios
-const GestionCargos = lazy(() => import('./modules/cargos/pages/GestionCargos.jsx'));
-const MiCuenta = lazy(() => import('./modules/cargos/pages/MiCuenta.jsx'));
-const EventosCliente = lazy(() => import('./modules/eventos/pages/EventosCliente.jsx'));
-const GestionEventos = lazy(() => import('./modules/eventos/pages/GestionEventos.jsx'));
-const PanelSocios = lazy(() => import('./modules/membresias/pages/PanelSocios.jsx'));
+const GestionCargos = perezosa(() => import('./modules/cargos/pages/GestionCargos.jsx'));
+const MiCuenta = perezosa(() => import('./modules/cargos/pages/MiCuenta.jsx'));
+const EventosCliente = perezosa(() => import('./modules/eventos/pages/EventosCliente.jsx'));
+const GestionEventos = perezosa(() => import('./modules/eventos/pages/GestionEventos.jsx'));
+const PanelSocios = perezosa(() => import('./modules/membresias/pages/PanelSocios.jsx'));
 
 // Módulo: Mensajes (Exclusivo ADMIN)
-const AdminMensajes = lazy(() => import('./modules/mensajes/pages/AdminMensajes.jsx'));
+const AdminMensajes = perezosa(() => import('./modules/mensajes/pages/AdminMensajes.jsx'));
 
 // Módulo: Mensajes (Usuario normal — ve sus propios mensajes y respuestas del admin)
-const MisMensajes = lazy(() => import('./modules/mensajes/pages/MisMensajes.jsx'));
+const MisMensajes = perezosa(() => import('./modules/mensajes/pages/MisMensajes.jsx'));
 
 // Módulo: Verificación de cuenta (Público)
-const VerificarCuenta = lazy(() => import('./modules/auth/pages/VerificarCuenta.jsx'));
+const VerificarCuenta = perezosa(() => import('./modules/auth/pages/VerificarCuenta.jsx'));
 
 // Módulo: Restablecimiento de contraseña (Público)
-const RestablecerPassword = lazy(() => import('./modules/auth/pages/RestablecerPassword.jsx'));
+const RestablecerPassword = perezosa(() => import('./modules/auth/pages/RestablecerPassword.jsx'));
 
-const NoEncontrada = lazy(() => import('./modules/home/pages/NoEncontrada.jsx'));
+const NoEncontrada = perezosa(() => import('./modules/home/pages/NoEncontrada.jsx'));
 
-/**
- * Componente Principal de la Aplicación (App)
- * Configura el proveedor de tema, el enrutamiento dinámico de React Router Dom v6
- * y la división de accesos según el estado de autenticación y roles de usuario.
- */
 /** /detalle/:id (ruta anterior) → /habitaciones/:id */
 function RedireccionDetalleHabitacion() {
     const { id } = useParams();
     return <Navigate to={`/habitaciones/${id}`} replace />;
 }
 
-export default function App() {
-    return (
-        <ThemeProvider>
-            <BrowserRouter>
-                <CambioDeRuta />
-                <Suspense fallback={<LoadingSpinner />}>
-                <Routes>
+// Lo que cada quien va a abrir a continuación, en orden
+const PRECARGA = {
+    publica: [Inicio, Register, Forgot],
+    cliente: [Inicio, ReservasD, ReservasDCatalogo, CatalogoHabitaciones, DetalleHabitacion, ReservarEspacioD, EventosCliente,
+        ReservasDSolicitadas, MisReservasHotel, MiCuenta, Contactos, MiPerfil, MisMensajes],
+    admin: [Inicio, ReservasD, GestionarReservas, GestionarReservasHotel, CalendarioOcupacion, Reportes, NuevaReservaCliente,
+        GestionEspacios, GestionHabitaciones, TiposHabitacion, CrearHabitacion, UsuariosH, UsuariosC, UsuariosE,
+        AdminMensajes, GestionCargos, GestionEventos, PanelSocios, MiPerfil],
+};
+
+const RUTAS = createRoutesFromElements(
+                <>
                     
                     {/* =========================================================
                         RUTAS PÚBLICAS (Accesibles sin iniciar sesión)
@@ -262,9 +265,35 @@ export default function App() {
 
                     {/* Cualquier otra dirección */}
                     <Route path="*" element={<NoEncontrada />} />
-                </Routes>
-                </Suspense>
+                </>
+);
+
+/**
+ * Componente Principal de la Aplicación (App)
+ * Configura el proveedor de tema, el enrutador y las pantallas. Las rutas están arriba, en RUTAS.
+ */
+export default function App() {
+    return (
+        <ThemeProvider>
+            <BrowserRouter>
+                <Pantallas />
             </BrowserRouter>
         </ThemeProvider>
+    );
+}
+
+function Pantallas() {
+    const { user, isAdmin } = useAuth();
+    const visible = useRutaVisible(RUTAS);
+    const pantalla = useRoutes(RUTAS, visible);
+    const quien = !user ? 'publica' : isAdmin() ? 'admin' : 'cliente';
+
+    useEffect(() => precargar(PRECARGA[quien]), [quien]);
+
+    return (
+        <>
+            <CambioDeRuta pathname={visible.pathname} />
+            <Suspense fallback={<LoadingSpinner />}>{pantalla}</Suspense>
+        </>
     );
 }

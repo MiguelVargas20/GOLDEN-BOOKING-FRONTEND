@@ -53,7 +53,7 @@ export default function Home() {
           ))}
         </Carousel>
 
-        <Container className="hm-hero-contenido gb-escalonado">
+        <Container className="hm-hero-contenido">
           <h1>Golden Booking <span>Club Valle Dorado</span></h1>
           <p>Reserva canchas, habitaciones y eventos del club en un solo lugar.</p>
           <div className="hm-hero-botones">
@@ -76,7 +76,7 @@ export default function Home() {
           <h2 id="hm-instalaciones">Espacios para reservar</h2>
           <Link to="/reservas-deportivas" className="hm-enlace">Ver todos los espacios <BsArrowRight /></Link>
         </div>
-        <div className="hm-instalaciones gb-escalonado">
+        <div className="hm-instalaciones">
           {INSTALACIONES.map((i) => (
             <Link key={i.titulo} to="/reservas-deportivas" className="hm-instalacion">
               <img src={i.img} alt="" loading="lazy" width="512" height="512" />
