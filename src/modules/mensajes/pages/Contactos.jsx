@@ -8,7 +8,7 @@ import { useAuth } from "../../../shared/context/AuthContext";
 import '../../../shared/styles/PanelAdmin.css';
 import '../../../shared/styles/BotonesCompartidos.css';
 import '../styles/Contactos.css';
-import mapaimg from '../../../assets/mapa-img.webp';
+import { CLUB, MAPA_EMBEBIDO, MAPA_ENLACE, TELEFONO_ENLACE } from "../../../shared/utils/contactoClub";
 
 export default function Contactos() {
     const { user, isAdmin } = useAuth();
@@ -117,11 +117,12 @@ export default function Contactos() {
                 <Col lg={5}>
                     <div className="gb-tarjeta ct-info">
                         <h2 className="gb-seccion-titulo">Dónde encontrarnos</h2>
-                        <img src={mapaimg} alt="Mapa de la ubicación del club" className="ct-mapa" />
+                        <iframe src={MAPA_EMBEBIDO} title="Mapa de Bogotá, Colombia" className="ct-mapa" loading="lazy" />
+                        <a href={MAPA_ENLACE} target="_blank" rel="noreferrer" className="ct-mapa-enlace">Ver mapa más grande</a>
                         <ul className="ge-datos ct-datos">
-                            <li><BsGeoAlt /> Club Valle Dorado</li>
-                            <li><BsEnvelope /> contacto@valledorado.com</li>
-                            <li><BsTelephone /> +502 5555-5555</li>
+                            <li><BsGeoAlt /> {CLUB.nombre} · {CLUB.ciudad}</li>
+                            <li><BsEnvelope /> <a href={`mailto:${CLUB.correo}`}>{CLUB.correo}</a></li>
+                            <li><BsTelephone /> <a href={TELEFONO_ENLACE}>{CLUB.telefono}</a></li>
                         </ul>
                     </div>
                 </Col>

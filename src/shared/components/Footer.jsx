@@ -2,6 +2,7 @@ import { Container } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { BsEnvelope, BsGeoAlt, BsTelephone } from "react-icons/bs";
 import { useAuth } from "../context/AuthContext";
+import { CLUB, TELEFONO_ENLACE } from "../utils/contactoClub";
 import logo from "../../assets/LOGO.png";
 import styles from "../styles/Footer.module.css";
 
@@ -30,9 +31,9 @@ export default function Footer() {
         <div>
           <h2>Contacto</h2>
           <ul>
-            <li><BsGeoAlt aria-hidden="true" /> Valle Dorado, GT</li>
-            <li><BsEnvelope aria-hidden="true" /> <a href="mailto:contacto@valledorado.com">contacto@valledorado.com</a></li>
-            <li><BsTelephone aria-hidden="true" /> <a href="tel:+50255555555">+502 5555-5555</a></li>
+            <li><BsGeoAlt aria-hidden="true" /> {CLUB.ciudad}</li>
+            <li><BsEnvelope aria-hidden="true" /> <a href={`mailto:${CLUB.correo}`}>{CLUB.correo}</a></li>
+            <li><BsTelephone aria-hidden="true" /> <a href={TELEFONO_ENLACE}>{CLUB.telefono}</a></li>
           </ul>
         </div>
       </Container>
