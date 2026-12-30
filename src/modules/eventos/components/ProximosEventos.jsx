@@ -6,15 +6,18 @@ import { listarProximosEventos } from "../api/EventoApi";
 import TarjetaEvento from "./TarjetaEvento";
 import "../styles/Eventos.css";
 
+// Lo último que llegó: al volver al inicio se muestra de una vez, sin empujar la página
+let ultimos = [];
+
 /**
  * Sección "Próximos eventos" arriba en la portada del cliente.
  * Si no hay eventos publicados (o falla la carga) no ocupa espacio.
  */
 export default function ProximosEventos({ maximo = 3 }) {
-  const [eventos, setEventos] = useState([]);
+  const [eventos, setEventos] = useState(ultimos);
 
   useEffect(() => {
-    listarProximosEventos().then(setEventos).catch(() => setEventos([]));
+    listarProximosEventos().then((lista) => { ultimos = lista; setEventos(lista); }).catch(() => setEventos([]));
   }, []);
 
   if (eventos.length === 0) return null;

@@ -38,7 +38,7 @@
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
 }
-.db-aparecer { animation: db-aparecer 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--retraso, 0ms); }
+.db-aparecer { animation: db-aparecer 0.36s var(--gb-curva) both; animation-delay: calc(var(--retraso, 0ms) * 0.5); }
 
 /* ── Botón actualizar ───────────────────────────────────── */
 .db-refrescar {
@@ -117,10 +117,16 @@
 .db-hero-desglose span { display: inline-flex; align-items: center; gap: 5px; }
 .db-hero .btn-gb { align-self: flex-start; margin-top: 4px; }
 .db-hero.con-pendientes { border-color: var(--gb-primary); }
-.db-hero.con-pendientes .db-kpi-icono { animation: db-latido 2.4s ease-in-out infinite; }
-@keyframes db-latido {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 141, 30, 0.45); }
-  50%      { box-shadow: 0 0 0 8px rgba(243, 141, 30, 0); }
+/* El halo es una pieza aparte que solo crece y se desvanece (no se repinta la tarjeta) */
+.db-hero.con-pendientes .db-kpi-icono { position: relative; }
+.db-hero.con-pendientes .db-kpi-icono::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: rgba(243, 141, 30, 0.4); pointer-events: none;
+  animation: db-halo 2.4s ease-out infinite;
+}
+@keyframes db-halo {
+  from     { opacity: 1; transform: none; }
+  60%, to  { opacity: 0; transform: scale(1.5); }
 }
 
 /* ── Rejilla principal ──────────────────────────────────── */
@@ -387,7 +393,7 @@
   content: ""; position: absolute; right: 0; top: -3px;
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--gb-primary);
-  animation: db-latido 2s ease-in-out infinite;
+  animation: db-respirar 2s ease-in-out infinite;
 }
 .db-ahora-final { position: relative; list-style: none; margin: 14px 0 10px; }
 
@@ -413,11 +419,7 @@
 /* ── Esqueleto de carga ─────────────────────────────────── */
 .db-esqueleto {
   border-radius: 16px;
-  background: linear-gradient(90deg, var(--gb-surface-hover) 25%, var(--gb-border) 50%, var(--gb-surface-hover) 75%);
-  background-size: 200% 100%;
-  animation: db-brillo 1.3s ease-in-out infinite;
 }
-@keyframes db-brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .db-esqueleto-titulo { height: 42px; width: min(320px, 70%); margin-bottom: 22px; }
 .db-esqueleto-kpi { height: 120px; }
 .db-esqueleto-bloque { height: 340px; }

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Card, Button, Spinner, Badge, Form } from "react-bootstrap";
+import { Card, Button, Badge, Form } from "react-bootstrap";
 import Swal from "sweetalert2";
 import { listarMensajes, marcarMensajeLeido, responderMensaje } from "../api/ContactoApi";
 import Paginador from "../../../shared/components/reservas/Paginador";
 import { fechaHora } from "../../../shared/utils/formato";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../styles/Mensajes.css";
 import "../../../shared/styles/BotonesCompartidos.css";
@@ -97,9 +98,7 @@ export default function AdminMensajes() {
 
   const mensajesFiltrados = soloNoLeidos ? mensajes.filter((m) => !m.leido) : mensajes;
 
-  if (loading) return (
-    <div className="gb-panel text-center py-5"><Spinner animation="border" style={{ color: "var(--gb-primary)" }} /></div>
-  );
+  if (loading) return <EsqueletoPanel titulo={<>Bandeja de <span>mensajes</span></>} />;
 
   return (
     <div className="gb-panel mensajes-page">

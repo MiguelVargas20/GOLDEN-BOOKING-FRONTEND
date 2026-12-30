@@ -8,6 +8,7 @@ import { actualizarMiPerfil } from "../api/UserApi";
 import { API_URL, authHeaders, apiFetch, extraerMensajeError } from "../../../shared/api/apiUtils";
 import { aTextoFecha } from "../../../shared/utils/fechas";
 import { fecha } from "../../../shared/utils/formato";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import TarjetaMiMembresia from "../../membresias/components/TarjetaMiMembresia";
@@ -85,12 +86,9 @@ export default function MiPerfil() {
   };
 
   if (!form) {
-    return (
-      <div className="gb-panel">
-        {error ? <div className="alert alert-danger">{error}</div>
-          : <div className="text-center py-5"><Spinner style={{ color: "var(--gb-primary)" }} /></div>}
-      </div>
-    );
+    return error
+      ? <div className="gb-panel"><div className="alert alert-danger">{error}</div></div>
+      : <EsqueletoPanel titulo={<>Mi <span>perfil</span></>} />;
   }
 
   const esAdmin = user?.roles?.includes("ROL_ADMIN");

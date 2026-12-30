@@ -47,7 +47,7 @@ export default function EventosCliente() {
 
       {error && <div className="alert alert-danger">{error}</div>}
       {cargando ? (
-        <EsqueletoTarjetas />
+        <EsqueletoTarjetas clase="ev-grid" />
       ) : visibles.length === 0 ? (
         <div className="gb-tarjeta text-center py-5">
           <BsCalendarEvent size={36} className="mb-2 ev-icono-vacio" />

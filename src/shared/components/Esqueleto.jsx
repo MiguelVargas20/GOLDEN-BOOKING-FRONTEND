@@ -29,3 +29,21 @@ export function EsqueletoFilas({ columnas, filas = 5 }) {
     </tr>
   ));
 }
+
+/** Pantalla completa mientras carga: el título ya se ve y debajo el hueco de las tarjetas. */
+export function EsqueletoPanel({ titulo }) {
+  return (
+    <div className="gb-panel">
+      <div className="gb-panel-header">
+        <div>
+          <h1 className="gb-panel-titulo">{titulo}</h1>
+          <span className="gb-esqueleto" style={{ height: 16, width: "min(420px, 70vw)", marginTop: 8 }} />
+        </div>
+      </div>
+      <div role="status" aria-label="Cargando" className="d-grid gap-3">
+        <span className="gb-esqueleto" style={{ height: 130, borderRadius: "var(--gb-radio)" }} />
+        <span className="gb-esqueleto" style={{ height: 260, borderRadius: "var(--gb-radio)" }} />
+      </div>
+    </div>
+  );
+}

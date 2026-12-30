@@ -5,6 +5,7 @@ import { BsAward, BsLightningCharge, BsSearch, BsGear } from "react-icons/bs";
 import { obtenerConfigMembresia, guardarConfigMembresia, listarSocios, asignarMembresia } from "../api/MembresiaApi";
 import { NOMBRE_MEMBRESIA } from "../hooks/useMiMembresia";
 import { fecha } from "../../../shared/utils/formato";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -89,7 +90,7 @@ export default function PanelSocios() {
   });
   const conteo = (f) => (f === "TODOS" ? socios.length : f === "SUGERIDOS" ? socios.filter((s) => s.sugerido).length : socios.filter((s) => s.membresia === f).length);
 
-  if (cargando) return <div className="gb-panel text-center py-5"><Spinner /></div>;
+  if (cargando) return <EsqueletoPanel titulo={<>Miembros y <span>socios</span></>} />;
 
   return (
     <div className="gb-panel">

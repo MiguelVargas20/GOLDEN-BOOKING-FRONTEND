@@ -15,6 +15,7 @@ import CampoFecha from "../../../shared/components/fechas/CampoFecha";
 import EditorMiembros from "../../../shared/components/reservas/EditorMiembros";
 import { limpiarMiembros, validarMiembros } from "../../../shared/utils/miembros";
 import { useMiMembresia } from "../../membresias/hooks/useMiMembresia";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../styles/DetalleHabitacion.css";
@@ -157,9 +158,7 @@ export default function DetalleHabitacion() {
         }
     };
 
-    if (loading) return (
-        <div className="gb-panel text-center py-5"><Spinner style={{ color: "var(--gb-primary)" }} /></div>
-    );
+    if (loading) return <EsqueletoPanel titulo="Habitación" />;
 
     if (error || !habitacion) {
         return (
