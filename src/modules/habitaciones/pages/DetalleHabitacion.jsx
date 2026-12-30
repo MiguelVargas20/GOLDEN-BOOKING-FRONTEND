@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Spinner, Row, Col } from "react-bootstrap";
-import { BsArrowLeft, BsCashCoin, BsPeople, BsCalendarCheck, BsClock } from "react-icons/bs";
+import { BsArrowLeft, BsCashCoin, BsPeople, BsCalendarCheck, BsClock, BsCalendarPlus } from "react-icons/bs";
 import { obtenerHabitacionPorId } from "../api/HabitacionApi";
 import { crearReservaHotel, obtenerFechasOcupadas } from "../../reservasHoteleras/api/ReservaHotelApi";
 import { haySolapamiento, toLocalDateString } from "../../reservasHoteleras/utils/fechasHotel";
@@ -9,18 +9,19 @@ import { aFecha, aInicioDelDiaLocal, nochesEntre } from "../../../shared/utils/f
 import { useAuth } from "../../../shared/context/AuthContext";
 import { datosTipo } from "../utils/tipoHabitacion";
 import { imagenesHabitacion, usarImagenDeRespaldoHabitacion } from "../utils/imagenHabitacion";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { Carousel } from "react-bootstrap";
 import CampoFecha from "../../../shared/components/fechas/CampoFecha";
 import EditorMiembros from "../../../shared/components/reservas/EditorMiembros";
 import { limpiarMiembros, validarMiembros } from "../../../shared/utils/miembros";
 import { useMiMembresia } from "../../membresias/hooks/useMiMembresia";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../styles/DetalleHabitacion.css";
 import { useRequierePerfilCompleto } from "../../../shared/hooks/useRequirePerfilCompleto";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
-import { fecha, pesos } from "../../../shared/utils/formato";
+import FichaReserva from "../../../shared/components/reservas/FichaReserva";
+import { pesos } from "../../../shared/utils/formato";
 import Opiniones from "../../calificaciones/components/Opiniones";
 
 export default function DetalleHabitacion() {
@@ -79,11 +80,11 @@ export default function DetalleHabitacion() {
 
     const handleReservar = async () => {
         if (!checkIn || !checkOut) {
-            Swal.fire({ title: "Fechas requeridas", text: "Selecciona check-in y check-out.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Fechas requeridas", text: "Selecciona check-in y check-out.", icon: "warning" });
             return;
         }
         if (aFecha(checkIn) >= aFecha(checkOut)) {
-            Swal.fire({ title: "Fechas inválidas", text: "El check-out debe ser posterior al check-in.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Fechas inválidas", text: "El check-out debe ser posterior al check-in.", icon: "warning" });
             return;
         }
 
@@ -95,7 +96,6 @@ export default function DetalleHabitacion() {
                 title: "Fechas no disponibles",
                 text: "Esta habitación ya está reservada en parte de ese rango. Elige otras fechas.",
                 icon: "error",
-                confirmButtonColor: "#f38d1e",
             });
             return;
         }
@@ -103,29 +103,25 @@ export default function DetalleHabitacion() {
         if (!docUsuario) return;
         const problema = validarMiembros(miembros, docUsuario);
         if (problema) {
-            Swal.fire({ title: "Revisa los acompañantes", text: problema, icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Revisa los acompañantes", text: problema, icon: "warning" });
             return;
         }
 
-        const { noches, total } = calcularNochesYTotal();
+        const { total } = calcularNochesYTotal();
 
         const confirmacion = await Swal.fire({
             title: "¿Enviar solicitud de reserva?",
-            html: `<div class="gb-swal-detalle">
-                    <div><span>Habitación</span><strong>${escapeHtml(habitacion.numeroHabitacion)}</strong></div>
-                    <div><span>Check-in</span><strong>${fecha(checkIn)} · 3:00 p. m.</strong></div>
-                    <div><span>Check-out</span><strong>${fecha(checkOut)} · 12:00 m.</strong></div>
-                    <div><span>Noches</span><strong>${noches}</strong></div>
-                    <div><span>Huéspedes</span><strong>${miembros.length + 1}</strong></div>
-                    <div><span>Total</span><strong>${pesos(total)}</strong></div>
-                </div>
-                <p class="gb-swal-nota">Quedará pendiente hasta que la administración la apruebe.</p>`,
-            icon: "question",
+            contenido: (
+                <>
+                    <FichaReserva tipo="HOTEL" lugar={`Habitación ${habitacion.numeroHabitacion}`} inicio={checkIn} fin={checkOut}
+                        filas={{ Huéspedes: miembros.length + 1 }} total={pesos(total)} />
+                    <p className="gb-nota">Quedará <strong>pendiente</strong> hasta que la administración la apruebe.</p>
+                </>
+            ),
+            icono: BsCalendarPlus,
             showCancelButton: true,
             confirmButtonText: "Sí, enviar solicitud",
             cancelButtonText: "Revisar",
-            confirmButtonColor: "#f38d1e",
-            cancelButtonColor: "#6c757d",
         });
         if (!confirmacion.isConfirmed) return;
 
@@ -143,7 +139,6 @@ export default function DetalleHabitacion() {
                 title: "¡Solicitud enviada!",
                 text: `Tu reserva de la habitación ${habitacion.numeroHabitacion} quedó pendiente de aprobación. Te avisaremos por correo cuando sea confirmada.`,
                 icon: "success",
-                confirmButtonColor: "#f38d1e",
             });
             navigate("/reservas-hoteleras/mis-reservas");
         } catch (err) {
@@ -151,15 +146,13 @@ export default function DetalleHabitacion() {
             // de carrera (dos usuarios reservando al mismo tiempo) el backend
             // rechaza con 409, el mensaje "Esta habitación ya está reservada
             // para esas fechas..." llega aquí tal cual y se muestra en el modal.
-            Swal.fire({ title: "No se pudo reservar", text: err.message || "Error al crear la reserva.", icon: "error", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "No se pudo reservar", text: err.message || "Error al crear la reserva.", icon: "error" });
         } finally {
             setReservando(false);
         }
     };
 
-    if (loading) return (
-        <div className="gb-panel text-center py-5"><Spinner style={{ color: "var(--gb-primary)" }} /></div>
-    );
+    if (loading) return <EsqueletoPanel titulo="Habitación" />;
 
     if (error || !habitacion) {
         return (

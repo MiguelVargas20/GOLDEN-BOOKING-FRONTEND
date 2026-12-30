@@ -41,9 +41,9 @@ export default function CampanaCliente({ respuestasNoVistas = 0, abierto, onTogg
   };
 
   return (
-    <Dropdown show={abierto} onToggle={alternar} align="end" className="cn-campana mx-1 mx-md-2">
+    <Dropdown show={abierto} onToggle={alternar} align="end" className="cn-campana">
       <Dropdown.Toggle as="button" type="button" className="cn-boton" title="Notificaciones" aria-label="Notificaciones">
-        <BiBell size={22} />
+        <BiBell size={21} />
         {total > 0 && (
           <span className="cn-contador">
             {total > 9 ? "9+" : total}

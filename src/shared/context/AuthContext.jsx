@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, useRef, useEffect } from "react";
-import Swal from "sweetalert2";
-import { loginUsuario, registrarUsuario, refrescarToken } from "../../modules/auth/api/authService";
+import Swal from "../utils/alertas";
+import { entrarDemo, loginUsuario, registrarUsuario, refrescarToken } from "../../modules/auth/api/authService";
 import { API_URL, EVENTO_SESION_INVALIDA } from "../api/apiUtils";
+import { ROLES, rolPrincipal } from "../utils/roles";
 
 const AuthContext = createContext();
 
@@ -74,14 +75,13 @@ export const AuthProvider = ({ children }) => {
                     } catch {
                         // El refresh token también expiró (o no existe) — ahí sí avisamos.
                         Swal.fire({
-                            title: '⏰ Sesión por expirar',
-                            text: 'Tu sesión expira en 5 minutes. Guarda tu trabajo.',
+                            title: 'Sesión por expirar',
+                            text: 'Tu sesión expira en 5 minutos. Guarda tu trabajo.',
                             icon: 'warning',
                             toast: true,
                             position: 'top-end',
                             showConfirmButton: true,
                             confirmButtonText: 'Entendido',
-                            confirmButtonColor: '#f38d1e',
                             timer: 60000,
                             timerProgressBar: true,
                         });
@@ -96,7 +96,6 @@ export const AuthProvider = ({ children }) => {
                     text: 'Tu sesión ha terminado. Por favor inicia sesión nuevamente.',
                     icon: 'info',
                     confirmButtonText: 'Ir al login',
-                    confirmButtonColor: '#f38d1e',
                     allowOutsideClick: false, 
                 });
                 logout();
@@ -131,8 +130,16 @@ export const AuthProvider = ({ children }) => {
         return savedUser ? JSON.parse(savedUser) : null;
     });
 
-    const login = async (data, recordarme = false) => {
-        const response = await loginUsuario(data);
+    // A dónde lleva RutaProteccion al quedarse sin sesión
+    const [rutaAlSalir, setRutaAlSalir] = useState("/login");
+
+    const login = async (data, recordarme = false) => abrirSesion(await loginUsuario(data), recordarme);
+
+    /** Cuenta de demostración: nunca se "recuerda", dura lo que la pestaña. */
+    const loginDemo = async () => abrirSesion(await entrarDemo(), false);
+
+    /** Guarda la sesión con la respuesta del login y completa el documento desde el perfil. */
+    const abrirSesion = async (response, recordarme) => {
         let numeroDocumento = null;
         let tipoDocumento = null;
 
@@ -159,6 +166,7 @@ export const AuthProvider = ({ children }) => {
             usuario: response.usuario,
             nombreCompleto: response.nombreCompleto,
             roles: response.roles,
+            demo: response.demo === true,
             documento: {
                 tipo: tipoDocumento || "",
                 numero: numeroDocumento || ""
@@ -168,6 +176,7 @@ export const AuthProvider = ({ children }) => {
         recordarmeRef.current = recordarme;
         guardarSesion(response.token, userData, recordarme);
 
+        setRutaAlSalir("/login");
         setToken(response.token);
         setUser(userData);
         programarAlertasExpiracion(response.token);
@@ -175,7 +184,7 @@ export const AuthProvider = ({ children }) => {
         return response;
     };
 
-        const logout = async () => {
+        const logout = async (destino = "/login") => {
             limpiarTimers();
             try {
                 // FIX: antes leía localStorage.getItem("token") a secas. Si el usuario
@@ -201,6 +210,7 @@ export const AuthProvider = ({ children }) => {
             } 
             finally {
                 limpiarSesion();
+                setRutaAlSalir(destino);
                 setToken(null);
                 setUser(null);
             }
@@ -226,7 +236,6 @@ export const AuthProvider = ({ children }) => {
                 text: evento.detail?.mensaje || "Tu sesión ya no es válida. Inicia sesión de nuevo.",
                 icon: "info",
                 confirmButtonText: "Entendido",
-                confirmButtonColor: "#f38d1e",
             });
             avisandoRef.current = false;
         };
@@ -238,7 +247,11 @@ export const AuthProvider = ({ children }) => {
         return await registrarUsuario(data);
     };
 
-    const isAdmin = () => user?.roles?.includes("ROL_ADMIN");
+    /** "admin", "recepcion" o "cliente" */
+    const rol = ROLES[rolPrincipal(user?.roles)].id;
+    const isAdmin = () => rol === "admin";
+    /** Trabaja en el club: administrador o recepción. */
+    const esPersonal = () => rol !== "cliente";
     const isAuthenticated = () => !!token && tokenEsValido(token);
 
     return (
@@ -246,9 +259,13 @@ export const AuthProvider = ({ children }) => {
             user,
             token,
             login,
+            loginDemo,
+            rutaAlSalir,
             registro,
             logout,
+            rol,
             isAdmin,
+            esPersonal,
             isAuthenticated,
         }}>
             {children}

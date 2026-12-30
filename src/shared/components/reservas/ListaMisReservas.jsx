@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../utils/alertas";
 import { BsCalendar2Week, BsStar, BsEye } from "react-icons/bs";
 import EstadoReservaBadge from "./EstadoReservaBadge";
 import ModalReprogramar from "./ModalReprogramar";
@@ -11,6 +10,7 @@ import { avisarReservasCambiaron } from "../../hooks/eventosReservas";
 import ModalCalificar from "../../../modules/calificaciones/components/ModalCalificar";
 import { Estrellas } from "../../../modules/calificaciones/components/Estrellas";
 import { calificarReserva, listarMisCalificaciones } from "../../../modules/calificaciones/api/CalificacionApi";
+import { EsqueletoFilas } from "../Esqueleto";
 import "../../styles/PanelAdmin.css";
 import "../../styles/BotonesCompartidos.css";
 
@@ -33,7 +33,7 @@ const MENSAJE_ESTADO = {
  */
 export default function ListaMisReservas({
   titulo, resaltado, categoria, cargar, cancelar, reprogramar, datosReprogramacion, actualizarMiembros,
-  obtenerId, columnas, detalles, textoVacio, accionesExtra,
+  obtenerId, columnas, ficha, textoVacio, accionesExtra,
 }) {
   const { user } = useAuth();
   const [viendo, setViendo] = useState(null);
@@ -66,9 +66,8 @@ export default function ListaMisReservas({
 
   const guardarReprogramacion = async (inicio, fin) => {
     await reprogramar(reprogramando.id, inicio, fin);
-    setReprogramando(null);
     avisarReservasCambiaron();
-    await Swal.fire({ title: "Fecha actualizada", text: "Te enviamos un correo con los nuevos datos.", icon: "success", timer: 2200, showConfirmButton: false });
+    Swal.fire({ title: "Fecha actualizada", text: "Te enviamos un correo con los nuevos datos.", icon: "success", timer: 2200, showConfirmButton: false });
     obtener();
   };
 
@@ -76,12 +75,11 @@ export default function ListaMisReservas({
     const id = obtenerId(calificando);
     await calificarReserva(categoria, id, puntuacion, comentario);
     setCalificaciones((c) => ({ ...c, [id]: puntuacion }));
-    setCalificando(null);
     Swal.fire({ title: "¡Gracias por calificar!", icon: "success", timer: 1800, showConfirmButton: false });
   };
 
   const handleCancelar = async (reserva) => {
-    const cancelada = await cancelarReserva(detalles(reserva), (motivo) => cancelar(obtenerId(reserva), motivo), false);
+    const cancelada = await cancelarReserva(ficha(reserva), (motivo) => cancelar(obtenerId(reserva), motivo), false);
     if (cancelada) obtener();
   };
 
@@ -104,7 +102,9 @@ export default function ListaMisReservas({
       {error && <div className="alert alert-danger">{error}</div>}
 
       {cargando ? (
-        <div className="text-center py-5"><Spinner animation="border" style={{ color: "#f38d1e" }} /></div>
+        <div className="gb-tabla-contenedor">
+          <table className="gb-tabla" aria-label="Cargando tus reservas"><tbody><EsqueletoFilas columnas={5} /></tbody></table>
+        </div>
       ) : reservas.length === 0 ? (
         <div className="gb-tabla-contenedor"><p className="gb-tabla-vacia m-0">{textoVacio}</p></div>
       ) : (
@@ -177,7 +177,7 @@ export default function ListaMisReservas({
         <ModalReprogramar reserva={reprogramando} onCerrar={() => setReprogramando(null)} onGuardar={guardarReprogramacion} />
       )}
       {viendo && (
-        <ModalDetalleReserva titulo="Detalle de la reserva" reserva={viendo} filas={detalles(viendo)}
+        <ModalDetalleReserva reserva={viendo} ficha={ficha(viendo)}
           docTitular={user?.documento?.numero} onCerrar={() => setViendo(null)}
           onGuardarMiembros={actualizarMiembros ? async (miembros) => {
             const actualizada = await actualizarMiembros(obtenerId(viendo), miembros);

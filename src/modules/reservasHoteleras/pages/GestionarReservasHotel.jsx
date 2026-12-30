@@ -75,11 +75,9 @@ export default function GestionarReservasHotel() {
       })}
       obtenerId={(r) => r.idH}
       columnas={columnas}
-      detalles={(r) => ({
-        Huésped: r.nombreCliente || r.docUsuario,
-        Habitación: `N.º ${r.numeroHabitacion}`,
-        Estadía: `${fecha(r.fCheckIn)} → ${fecha(r.fCheckOut)} (${r.noch} noches)`,
-        Total: pesos(r.pTotal),
+      ficha={(r) => ({
+        tipo: "HOTEL", lugar: `Habitación ${r.numeroHabitacion}`, inicio: r.fCheckIn, fin: r.fCheckOut,
+        filas: { Huésped: r.nombreCliente || r.docUsuario }, total: pesos(r.pTotal),
       })}
       textoBusqueda={(r) => [r.nombreCliente, r.correoCliente, r.docUsuario, r.numeroHabitacion, r.tHabitacion].join(" ")}
       accionesExtra={

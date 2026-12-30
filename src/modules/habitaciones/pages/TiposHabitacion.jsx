@@ -2,14 +2,13 @@ import { useState, useEffect } from "react";
 import { Row, Col, Form, Alert, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BsPencil, BsTrash, BsArrowLeft } from "react-icons/bs";
-import Swal from 'sweetalert2';
+import Swal from "../../../shared/utils/alertas";
 import {
   listarTiposHabitacion,
   crearTipoHabitacion,
   actualizarTipoHabitacion,
   eliminarTipoHabitacion,
 } from "../api/HabitacionApi";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 
@@ -132,18 +131,17 @@ export default function TiposHabitacion() {
   const handleEliminar = async (id, nombre) => {
       const resultado = await Swal.fire({
           title: '¿Eliminar tipo de habitación?',
-          html: `
-              <p><strong>${escapeHtml(nombre)}</strong> será eliminado permanentemente.</p>
-              <p style="color:#e53e3e;margin-top:8px;font-size:0.9rem">
-                  Las habitaciones asociadas a este tipo podrían verse afectadas.
-              </p>
-          `,
-          icon: 'warning',
+          contenido: (
+              <>
+                  <strong>{nombre}</strong> se eliminará permanentemente.
+                  <p className="gb-nota">Las habitaciones de este tipo podrían verse afectadas.</p>
+              </>
+          ),
+          icono: BsTrash,
           showCancelButton: true,
           confirmButtonText: 'Sí, eliminar',
           cancelButtonText: 'Cancelar',
-          confirmButtonColor: '#e53e3e',
-          cancelButtonColor: '#6c757d',
+          tono: "peligro",
       });
 
       if (!resultado.isConfirmed) return;
@@ -153,7 +151,7 @@ export default function TiposHabitacion() {
       setExito("");
       try {
           await eliminarTipoHabitacion(id);
-          await Swal.fire({
+          Swal.fire({
               title: '¡Eliminado!',
               text: `"${nombre}" fue eliminado correctamente.`,
               icon: 'success',
@@ -167,7 +165,6 @@ export default function TiposHabitacion() {
               title: 'Error',
               text: err.message || 'No se pudo eliminar el tipo.',
               icon: 'error',
-              confirmButtonColor: '#f38d1e',
           });
       } finally {
           setEliminandoId(null);

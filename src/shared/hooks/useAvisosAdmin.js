@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import Swal from "sweetalert2";
+import Swal from "../utils/alertas";
 import { API_URL, authHeaderToken } from "../api/apiUtils";
 import { useAuth } from "../context/AuthContext";
 import { avisarReservasCambiaron } from "./eventosReservas";
@@ -22,20 +22,20 @@ function describir(aviso) {
 }
 
 /**
- * Avisos en vivo para el ADMIN: cuando un cliente crea, cancela o reprograma una reserva
+ * Avisos en vivo para el personal (admin y recepción): cuando un cliente crea, cancela o reprograma una reserva
  * muestra una notificación (clic → ir a gestionar) y dispara el evento
  * "reservas cambiaron" para que la Navbar y el dashboard se actualicen solos.
  *
- * El canal está protegido en el backend: se conecta enviando el JWT y solo un
- * ADMIN puede suscribirse. Para clientes no abre ninguna conexión.
+ * El canal está protegido en el backend: se conecta enviando el JWT y solo el
+ * personal puede suscribirse. Para clientes no abre ninguna conexión.
  */
 export function useAvisosAdmin() {
-  const { isAdmin, isAuthenticated } = useAuth();
+  const { esPersonal, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const esAdmin = isAuthenticated() && isAdmin();
+  const esDelClub = isAuthenticated() && esPersonal();
 
   useEffect(() => {
-    if (!esAdmin || !API_URL) return undefined;
+    if (!esDelClub || !API_URL) return undefined;
 
     const client = new Client({
       webSocketFactory: () => new SockJS(`${API_URL}/ws`),
@@ -58,7 +58,6 @@ export function useAvisosAdmin() {
             text: texto,
             showConfirmButton: true,
             confirmButtonText: "Ver",
-            confirmButtonColor: "#f38d1e",
             showCloseButton: true,
             timer: 9000,
             timerProgressBar: true,
@@ -70,5 +69,5 @@ export function useAvisosAdmin() {
 
     client.activate();
     return () => { client.deactivate(); };
-  }, [esAdmin, navigate]);
+  }, [esDelClub, navigate]);
 }

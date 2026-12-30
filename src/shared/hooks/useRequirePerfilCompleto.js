@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../utils/alertas";
 
 export function useRequierePerfilCompleto() {
     const navigate = useNavigate();
@@ -16,8 +16,6 @@ export function useRequierePerfilCompleto() {
                 showCancelButton: true,
                 confirmButtonText: "Ir a mi perfil",
                 cancelButtonText: "Cancelar",
-                confirmButtonColor: "#f38d1e",
-                cancelButtonColor: "#6c757d",
             }).then((result) => {
                 if (result.isConfirmed) {
                     navigate("/mi-perfil");

@@ -23,7 +23,7 @@
   text-decoration: none;
   margin-bottom: 20px;
 }
-.rg-volver:hover { color: var(--gb-primary); }
+.rg-volver:hover { color: var(--gb-primary-text); }
 
 .rg-encabezado { margin-bottom: 20px; }
 .rg-logo { height: 56px; width: auto; margin-bottom: 12px; }
@@ -50,11 +50,9 @@
 .rg-form legend {
   float: none;
   width: auto;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--gb-primary);
+  color: var(--gb-primary-text);
   padding: 0 6px;
   margin: 0 0 4px -6px;
 }
@@ -81,10 +79,10 @@
 .rg-campo select:focus {
   outline: none;
   border-color: var(--gb-primary);
-  box-shadow: 0 0 0 3px rgba(243, 141, 30, 0.15);
+  box-shadow: 0 0 0 3px var(--gb-foco);
 }
 .rg-campo .rg-invalido { border-color: var(--gb-danger); }
-.rg-error { font-size: 0.75rem; color: var(--gb-status-danger-text); margin-top: 4px; }
+.rg-error { font-size: 0.8rem; color: var(--gb-status-danger-text); margin-top: 4px; }
 
 .rg-password { position: relative; }
 .rg-password input { padding-right: 44px; }
@@ -110,7 +108,7 @@
 .rg-enviar:disabled { opacity: 0.7; cursor: progress; }
 
 .rg-pie { text-align: center; margin: 14px 0 0; font-size: 0.9rem; color: var(--gb-text-muted); }
-.rg-pie a { color: var(--gb-primary); font-weight: 700; text-decoration: none; }
+.rg-pie a { color: var(--gb-primary-text); font-weight: 700; text-decoration: none; }
 
 /* ── Tablet y móvil: una columna ── */
 @media (max-width: 991.98px) {
@@ -148,7 +146,7 @@
 }
 .rg-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--gb-text-primary); }
 .rg-check input { accent-color: var(--gb-primary); width: 16px; height: 16px; }
-.rg-enlace { color: var(--gb-primary); font-weight: 600; text-decoration: none; }
+.rg-enlace { color: var(--gb-primary-text); font-weight: 600; text-decoration: none; }
 .rg-enlace:hover { text-decoration: underline; }
 
 .rg-secundario {
@@ -162,7 +160,20 @@
   color: var(--gb-text-primary);
   transition: border-color 0.2s, color 0.2s;
 }
-.rg-secundario:hover { border-color: var(--gb-primary); color: var(--gb-primary); }
+.rg-secundario:hover { border-color: var(--gb-primary); color: var(--gb-primary-text); }
+
+/* Entrada a la cuenta de demostración: destaca, pero menos que "Ingresar" */
+.rg-demo { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gb-border); text-align: center; }
+.rg-demo button {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px;
+  border: 1.5px solid var(--gb-primary); border-radius: 12px; background: var(--gb-icon-bg);
+  font-weight: 700; color: var(--gb-primary-text); transition: background-color 0.2s, color 0.2s, transform 0.1s;
+}
+.rg-demo button svg { font-size: 1.2rem; }
+.rg-demo button:hover:not(:disabled) { background: var(--gb-item-hover); color: var(--gb-item-title); }
+.rg-demo button:active:not(:disabled) { transform: scale(0.99); }
+.rg-demo button:disabled { opacity: 0.7; cursor: progress; }
+.rg-demo p { margin: 8px 0 0; font-size: 0.88rem; color: var(--gb-text-muted); }
 
 .rg-estado { text-align: center; padding: 12px 0; }
 .rg-estado svg { font-size: 3.4rem; margin-bottom: 10px; }

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Form, Row, Col, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
-import { BsSearch, BsPlusLg, BsCheck2Circle, BsTrash, BsReceipt, BsAward } from "react-icons/bs";
+import Swal from "../../../shared/utils/alertas";
+import { BsSearch, BsPlusLg, BsCheck2Circle, BsTrash, BsReceipt, BsAward, BsCashCoin } from "react-icons/bs";
 import {
   obtenerCuentaCliente, registrarCargo, pagarCargo, pagarPendientesCliente, eliminarCargo, listarCargosPendientes,
 } from "../api/CargoApi";
 import { CATEGORIAS_CARGO, CONSUMOS_RAPIDOS } from "../utils";
+import { useAuth } from "../../../shared/context/AuthContext";
 import { NOMBRE_MEMBRESIA } from "../../membresias/hooks/useMiMembresia";
 import { fechaHora, pesos } from "../../../shared/utils/formato";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -17,11 +17,12 @@ import "../styles/Cargos.css";
 const FORM_VACIO = { concepto: "", categoria: "RESTAURANTE", cantidad: 1, valorUnitario: "", destino: "" };
 
 /**
- * Consumos y cuentas (ADMIN): se busca al cliente por su documento, se carga
+ * Consumos y cuentas (admin y recepción; eliminar, solo admin): se busca al cliente por su documento, se carga
  * lo que consumió (restaurante, bar, tienda...) a una reserva activa o a su
  * cuenta de socio, y se cobra todo al hacer el check-out o a fin de mes.
  */
 export default function GestionCargos() {
+  const { isAdmin } = useAuth();
   const [documento, setDocumento] = useState("");
   const [cuenta, setCuenta] = useState(null);
   const [buscando, setBuscando] = useState(false);
@@ -80,8 +81,8 @@ export default function GestionCargos() {
 
   const cobrar = async (titulo, detalle, opciones) => {
     const { isConfirmed } = await Swal.fire({
-      title: titulo, html: detalle, icon: "question", showCancelButton: true,
-      confirmButtonText: "Sí, registrar pago", cancelButtonText: "Volver", confirmButtonColor: "#38a169",
+      title: titulo, contenido: detalle, icono: BsCashCoin, showCancelButton: true,
+      confirmButtonText: "Sí, registrar pago", cancelButtonText: "Volver", tono: "exito",
     });
     if (!isConfirmed) return;
     try {
@@ -90,15 +91,15 @@ export default function GestionCargos() {
       consultar(cuenta.docUsuario);
       cargarPendientes();
     } catch (err) {
-      Swal.fire({ title: "No se pudo cobrar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo cobrar", text: err.message, icon: "error" });
     }
   };
 
   const accionCargo = async (c, tipo) => {
     if (tipo === "eliminar") {
       const { isConfirmed } = await Swal.fire({
-        title: "¿Eliminar este consumo?", html: `<strong>${escapeHtml(c.concepto)}</strong> · ${pesos(c.total)}`,
-        icon: "warning", showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Volver", confirmButtonColor: "#e53e3e",
+        title: "¿Eliminar este consumo?", contenido: <><strong>{c.concepto}</strong> · {pesos(c.total)}</>,
+        icono: BsTrash, showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Volver", tono: "peligro",
       });
       if (!isConfirmed) return;
     }
@@ -107,7 +108,7 @@ export default function GestionCargos() {
       consultar(cuenta.docUsuario);
       cargarPendientes();
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
@@ -202,13 +203,13 @@ export default function GestionCargos() {
           </Col>
 
           <Col lg={7}>
-            <div className="gb-tarjeta">
+            <div className="gb-tarjeta cg-cuenta">
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <h2 className="gb-seccion-titulo m-0">Consumos del cliente</h2>
                 <div className="d-flex flex-wrap gap-2">
                   {cuenta.destinos.filter((d) => d.idReserva && porReserva(d.idReserva).length).map((d) => (
                     <button key={d.idReserva} type="button" className="btn-gb btn-gb-neutral btn-gb-sm"
-                      onClick={() => cobrar("¿Cobrar al hacer el check-out?", `${escapeHtml(d.descripcion)}<br><strong>${pesos(porReserva(d.idReserva).reduce((s, c) => s + c.total, 0))}</strong>`, { idReserva: d.idReserva })}>
+                      onClick={() => cobrar("¿Cobrar al hacer el check-out?", <>{d.descripcion}<br /><strong>{pesos(porReserva(d.idReserva).reduce((s, c) => s + c.total, 0))}</strong></>, { idReserva: d.idReserva })}>
                       <BsCheck2Circle /> Cobrar {d.destino === "RESERVA_HOTEL" ? "check-out" : "reserva"}
                     </button>
                   ))}
@@ -220,13 +221,13 @@ export default function GestionCargos() {
                   )}
                   {pendientesCliente.length > 0 && (
                     <button type="button" className="btn-gb btn-gb-primary btn-gb-sm"
-                      onClick={() => cobrar("¿Cobrar todo lo pendiente?", `<strong>${pesos(cuenta.totalPendiente)}</strong>`, {})}>
+                      onClick={() => cobrar("¿Cobrar todo lo pendiente?", <strong>{pesos(cuenta.totalPendiente)}</strong>, {})}>
                       Cobrar todo
                     </button>
                   )}
                 </div>
               </div>
-              <TablaCargos cargos={cuenta.cargos} onAccion={accionCargo} vacio="Este cliente no tiene consumos registrados." />
+              <TablaCargos cargos={cuenta.cargos} onAccion={accionCargo} puedeEliminar={isAdmin()} vacio="Este cliente no tiene consumos registrados." />
             </div>
           </Col>
         </Row>
@@ -241,7 +242,7 @@ export default function GestionCargos() {
   );
 }
 
-function TablaCargos({ cargos, onAccion, mostrarCliente = false, onElegirCliente, vacio }) {
+function TablaCargos({ cargos, onAccion, puedeEliminar = false, mostrarCliente = false, onElegirCliente, vacio }) {
   if (cargos.length === 0) return <p className="gb-ayuda m-0">{vacio}</p>;
   return (
     <div className="gb-tabla-contenedor">
@@ -276,9 +277,11 @@ function TablaCargos({ cargos, onAccion, mostrarCliente = false, onElegirCliente
                   {c.estado === "PENDIENTE" ? (
                     <div className="gb-acciones-fila">
                       <button type="button" className="btn-gb btn-gb-sm gb-btn-aprobar" onClick={() => onAccion(c, "pagar")}>Pagado</button>
-                      <button type="button" className="btn-gb btn-gb-danger btn-gb-sm" aria-label={`Eliminar ${c.concepto}`} onClick={() => onAccion(c, "eliminar")}>
-                        <BsTrash />
-                      </button>
+                      {puedeEliminar && (
+                        <button type="button" className="btn-gb btn-gb-danger btn-gb-sm" aria-label={`Eliminar ${c.concepto}`} onClick={() => onAccion(c, "eliminar")}>
+                          <BsTrash />
+                        </button>
+                      )}
                     </div>
                   ) : <span className="gb-celda-secundaria">{fechaHora(c.fechaPago)}</span>}
                 </td>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../../utils/alertas";
 import { BsCheckLg, BsXLg, BsArrowClockwise, BsCalendar2Week, BsClockHistory, BsEye } from "react-icons/bs";
 import ResumenEstados from "./ResumenEstados";
 import EstadoReservaBadge from "./EstadoReservaBadge";
@@ -10,6 +10,7 @@ import ModalDetalleReserva from "./ModalDetalleReserva";
 import { aprobarReserva, cancelarReserva } from "./dialogosReserva";
 import { verHistorial } from "./historialReserva";
 import { EVENTO_RESERVAS_CAMBIARON, avisarReservasCambiaron } from "../../hooks/eventosReservas";
+import { EsqueletoFilas } from "../Esqueleto";
 import "../../styles/PanelAdmin.css";
 import "../../styles/BotonesCompartidos.css";
 
@@ -32,7 +33,7 @@ const ESTADOS_VALIDOS = ["PENDIENTE", "CONFIRMADA", "CANCELADA", "FINALIZADA"];
  * @param {Function} cancelar(id, motivo) - API para cancelar
  * @param {Function} obtenerId(reserva)
  * @param {Array} columnas - [{ titulo, render: (reserva) => JSX }]
- * @param {Function} detalles(reserva) - { etiqueta: valor } para los diálogos
+ * @param {Function} ficha(reserva) - lo que muestra FichaReserva en las ventanas
  * @param {Function} textoBusqueda(reserva) - texto sobre el que se busca
  * @param {Function} reprogramar(id, inicio, fin) - API para cambiar la fecha
  * @param {Function} datosReprogramacion(reserva) - { tipo, id, lugar, inicio, fin, espacioId?, precioNoche? }
@@ -41,7 +42,7 @@ const ESTADOS_VALIDOS = ["PENDIENTE", "CONFIRMADA", "CANCELADA", "FINALIZADA"];
 export default function PanelReservasAdmin({
   titulo, resaltado, subtitulo,
   listar, resumen, confirmar, cancelar, reprogramar, datosReprogramacion, actualizarMiembros,
-  obtenerId, columnas, detalles, textoBusqueda,
+  obtenerId, columnas, ficha, textoBusqueda,
   accionesExtra,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -79,7 +80,11 @@ export default function PanelReservasAdmin({
     }
   }, [listar, resumen, filtro]);
 
-  useEffect(() => { cargar(0); }, [cargar]);
+  useEffect(() => {
+    // en el siguiente tick: en desarrollo (StrictMode) no se pide dos veces
+    const primera = setTimeout(cargar, 0);
+    return () => clearTimeout(primera);
+  }, [cargar]);
 
   // Aviso en vivo (un cliente creó o canceló una reserva): recargar la página
   // actual. Los eventos sin detalle vienen de las acciones de esta misma
@@ -98,20 +103,19 @@ export default function PanelReservasAdmin({
   };
 
   const handleAprobar = async (reserva) => {
-    const aprobada = await aprobarReserva(detalles(reserva), () => confirmar(obtenerId(reserva)));
+    const aprobada = await aprobarReserva(ficha(reserva), () => confirmar(obtenerId(reserva)));
     if (aprobada) cargar(pagina);
   };
 
   const handleCancelar = async (reserva) => {
-    const cancelada = await cancelarReserva(detalles(reserva), (motivo) => cancelar(obtenerId(reserva), motivo), true);
+    const cancelada = await cancelarReserva(ficha(reserva), (motivo) => cancelar(obtenerId(reserva), motivo), true);
     if (cancelada) cargar(pagina);
   };
 
   const guardarReprogramacion = async (inicio, fin) => {
     await reprogramar(reprogramando.id, inicio, fin);
-    setReprogramando(null);
     avisarReservasCambiaron();
-    await Swal.fire({ title: "Fecha actualizada", text: "Se le avisó al cliente por correo y en su campana.", icon: "success", timer: 2200, showConfirmButton: false });
+    Swal.fire({ title: "Fecha actualizada", text: "Se le avisó al cliente por correo y en su campana.", icon: "success", timer: 2200, showConfirmButton: false });
     cargar(pagina);
   };
 
@@ -157,7 +161,7 @@ export default function PanelReservasAdmin({
           </thead>
           <tbody>
             {cargando ? (
-              <tr><td colSpan={columnas.length + 2} className="gb-tabla-vacia">Cargando reservas...</td></tr>
+              <EsqueletoFilas columnas={columnas.length + 2} />
             ) : visibles.length === 0 ? (
               <tr>
                 <td colSpan={columnas.length + 2} className="gb-tabla-vacia">
@@ -226,7 +230,7 @@ export default function PanelReservasAdmin({
       />
 
       {viendo && (
-        <ModalDetalleReserva titulo="Detalle de la reserva" reserva={viendo} filas={detalles(viendo)}
+        <ModalDetalleReserva reserva={viendo} ficha={ficha(viendo)}
           docTitular={viendo.docUsuario} onCerrar={() => setViendo(null)}
           onGuardarMiembros={actualizarMiembros ? async (miembros) => {
             const actualizada = await actualizarMiembros(obtenerId(viendo), miembros);

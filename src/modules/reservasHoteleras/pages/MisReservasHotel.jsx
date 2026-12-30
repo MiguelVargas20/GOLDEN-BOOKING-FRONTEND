@@ -45,10 +45,7 @@ export default function MisReservasHotel() {
       })}
       obtenerId={(r) => r.idH}
       columnas={columnas}
-      detalles={(r) => ({
-        Habitación: `N.º ${r.numeroHabitacion}`,
-        Estadía: `${fecha(r.fCheckIn)} → ${fecha(r.fCheckOut)}`,
-      })}
+      ficha={(r) => ({ tipo: "HOTEL", lugar: `Habitación ${r.numeroHabitacion}`, inicio: r.fCheckIn, fin: r.fCheckOut })}
       textoVacio="No tienes reservas hoteleras aún."
       accionesExtra={
         <button type="button" className="btn-gb btn-gb-primary btn-gb-sm" onClick={() => navigate("/habitaciones")}>

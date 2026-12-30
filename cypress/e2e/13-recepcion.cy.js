@@ -42,7 +42,7 @@ describe("Recepción: reservar a nombre de un cliente", () => {
       idHabitacion: "h1", docUsuario: "52123456", fCheckIn: `${entrada}T00:00:00`, fCheckOut: `${salida}T00:00:00`,
     });
     cy.dialogoDice("Reserva registrada");
-    cy.confirmarDialogo("OK");
+    cy.confirmarDialogo("Entendido");
     cy.location("pathname").should("eq", ROUTES.gestionarReservasHotel);
   });
 

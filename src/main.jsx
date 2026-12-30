@@ -4,11 +4,14 @@ import { createRoot } from 'react-dom/client';
 // 1. Bootstrap primero (la base)
 import 'bootstrap/dist/css/bootstrap.min.css';
 
-// 2. Tus estilos globales después (para que puedan sobrescribir a Bootstrap)
-import './index.css';
+// 2. Estilos globales después (para que puedan sobrescribir a Bootstrap)
 import './shared/styles/theme.css';
-
-import './shared/styles/dark-mode-overrides.css';   // ← nuevo, va último
+import './index.css';
+import './shared/styles/animaciones.css';
+// Piezas que usan casi todas las pantallas (botones, paneles, tarjetas)
+import './shared/styles/BotonesCompartidos.css';
+import './shared/styles/PanelAdmin.css';
+import './shared/styles/Catalogo.css';
 
 import App from './App.jsx';
 import { AuthProvider } from './shared/context/AuthContext.jsx';

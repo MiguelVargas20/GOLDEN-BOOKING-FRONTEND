@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsArrowLeft } from "react-icons/bs";
 import { crearUsuarioAdmin } from "../api/UserApi";
 import FormularioUsuario from "../components/FormularioUsuario";
@@ -29,7 +29,7 @@ export default function UsuariosC() {
         username: valores.username.trim(),
         password: valores.password,
       }, valores.rol);
-      await Swal.fire({ title: "Usuario creado", text: "Ya puede iniciar sesión.", icon: "success", timer: 1800, showConfirmButton: false });
+      Swal.fire({ title: "Usuario creado", text: "Ya puede iniciar sesión.", icon: "success", timer: 1800, showConfirmButton: false });
       navigate("/usuarios");
     } catch (err) {
       setError(err.message || "No se pudo crear el usuario.");

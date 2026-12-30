@@ -1,8 +1,41 @@
 # Golden Booking — Frontend
 
+Aplicación web para reservar canchas y habitaciones de un club, con panel de administración.
+Es un proyecto de portafolio: el *Club Valle Dorado* (Bogotá, Colombia) y sus datos de contacto son ficticios.
+
+**Ver en vivo:** <https://golden-booking-frontend.vercel.app> → botón **Ver la demo como cliente**.
+**Backend:** [golden-booking-backend](https://github.com/MiguelVargas20/GOLDEN-BOOKING-BACKEND) (Spring Boot + MongoDB).
+
+> El servidor usa un plan gratis que se duerme si nadie entra: la primera visita puede tardar cerca de un minuto.
+
+| Entrada y cuenta demo | Espacios deportivos |
+|---|---|
+| ![Inicio de sesión](docs/capturas/login.webp) | ![Catálogo de espacios](docs/capturas/espacios.webp) |
+| **Panel del administrador (modo oscuro)** | **Reportes** |
+| ![Panel de control](docs/capturas/panel.webp) | ![Reportes de reservas](docs/capturas/reportes.webp) |
+
+Las capturas usan datos de ejemplo.
+
+## Qué se puede hacer
+- **Cliente:** reservar canchas por horas y habitaciones por noches, agregar acompañantes, cambiar la fecha o cancelar, calificar, ver eventos, consumos y membresía.
+- **Recepcionista:** el día a día del club: aprobar, cancelar o reprogramar reservas, reservar a nombre de un cliente, cargar y cobrar consumos, calendario y mensajes. No ve ingresos ni cambia la configuración.
+- **Administrador:** todo lo de recepción, más ingresos, reportes en Excel y PDF, espacios, habitaciones, usuarios y roles, eventos y socios.
+- Modo claro y oscuro, avisos en tiempo real y diseño adaptado al celular. Los precios están en pesos colombianos (COP).
+
+## Cuenta de demostración
+El botón **Ver la demo como cliente** del login entra como cliente, sin contraseña. Es una cuenta
+compartida por todos los visitantes, por eso el backend la limita:
+- Puede ver la app como cliente, reservar (máximo 5 reservas activas) y cancelar o reprogramar.
+- No puede editar el perfil, enviar mensajes ni calificar.
+- Sus reservas se borran solas unas 24 horas después.
+
+## Tecnologías
+React 19, Vite 7, React Router 7, React Bootstrap, React Hook Form + Zod, SweetAlert2, STOMP (WebSocket) y Cypress.
+
 ## Requisitos
-- Node.js 18+
-- npm o yarn
+- Node.js 20.19 o superior (o 22.12 o superior), que es lo que pide Vite 7
+- npm
+- El [backend](https://github.com/MiguelVargas20/GOLDEN-BOOKING-BACKEND) corriendo, si quieres datos reales
 
 ## Instalación
 ```bash
@@ -29,7 +62,7 @@ npm run build
 - `vercel.json` ya trae todo lo necesario: framework Vite, salida `dist` y la regla que envía
   cualquier ruta a `index.html` (sin ella, recargar `/habitaciones/123` o abrir el enlace de
   verificar cuenta / restablecer contraseña del correo da 404).
-- Variable de entorno obligatoria en Vercel: `VITE_API_URL=https://goldenbooking-api.duckdns.org`
+- Variable de entorno obligatoria en Vercel: `VITE_API_URL=https://goldenbooking-api.onrender.com`
   (la URL HTTPS del backend; la "/" final se ignora). Vite la lee **al compilar**: después de
   cambiarla hay que volver a desplegar.
 - En el backend, `CORS_ALLOWED_ORIGINS` debe incluir la URL del frontend en Vercel.
@@ -37,24 +70,24 @@ npm run build
 ## Rutas principales
 | Ruta | Quién | Qué es |
 |---|---|---|
-| `/login`, `/register`, `/forgot` | Todos | Acceso, registro y recuperación de contraseña |
-| `/home` | Todos | **Admin:** panel de control (dashboard). **Cliente:** portada |
-| `/reservas-deportivas` | Todos | Catálogo de espacios deportivos y reserva por horas |
-| `/reservas-deportivas/mis-reservas` | Todos | Mis reservas deportivas: cancelar, cambiar la fecha y calificar las finalizadas |
-| `/habitaciones`, `/habitaciones/:id` | Todos | Catálogo y detalle de habitaciones, reserva por noches |
-| `/reservas-hoteleras/mis-reservas` | Todos | Mis reservas hoteleras: cancelar, cambiar la fecha y calificar las finalizadas |
-| `/mi-perfil`, `/mis-mensajes`, `/contactos` | Todos | Perfil (con la tarjeta **Mi membresía**), mensajes y contacto |
-| `/eventos` | Cliente | Agenda de eventos del club (baile, recreación, festivales...) |
-| `/mi-cuenta` | Cliente | Consumos cargados a sus reservas o a su cuenta de socio |
-| `/reservas-deportivas/gestionar`, `/reservas-hoteleras/gestionar` | Admin | Aprobar, cancelar (con motivo) o reprogramar solicitudes y ver el historial de cada reserva |
-| `/calendario` | Admin | Calendario semanal de ocupación por habitación y espacio |
+| `/login`, `/register`, `/forgot` | Todos | Acceso (con entrada a la demo), registro y recuperación de contraseña |
+| `/home` | Todos | **Admin y recepción:** panel de control (recepción, sin ingresos). **Cliente:** portada |
+| `/reservas-deportivas` | Cliente y admin | Catálogo de espacios deportivos y reserva por horas |
+| `/reservas-deportivas/mis-reservas` | Cliente y admin | Mis reservas deportivas: cancelar, cambiar la fecha y calificar las finalizadas |
+| `/habitaciones`, `/habitaciones/:id` | Cliente y admin | Catálogo y detalle de habitaciones, reserva por noches |
+| `/reservas-hoteleras/mis-reservas` | Cliente y admin | Mis reservas hoteleras: cancelar, cambiar la fecha y calificar las finalizadas |
+| `/mi-perfil`, `/mis-mensajes`, `/contactos` | Todos | Perfil (con la tarjeta **Mi membresía**), mensajes propios (menos recepción) y contacto |
+| `/eventos` | Todos | Agenda de eventos del club (baile, recreación, festivales...) |
+| `/mi-cuenta` | Cliente y admin | Consumos cargados a sus reservas o a su cuenta de socio |
+| `/reservas-deportivas/gestionar`, `/reservas-hoteleras/gestionar` | Admin y recepción | Aprobar, cancelar (con motivo) o reprogramar solicitudes y ver el historial de cada reserva |
+| `/calendario` | Admin y recepción | Calendario semanal de ocupación por habitación y espacio |
 | `/reportes` | Admin | Reservas e ingresos por rango de fechas, descargables en Excel y PDF |
-| `/recepcion/nueva-reserva` | Admin | Registrar una reserva a nombre de un cliente |
+| `/recepcion/nueva-reserva` | Admin y recepción | Registrar una reserva a nombre de un cliente |
 | `/reservas-deportivas/espacios` | Admin | Administrar espacios deportivos e imágenes |
 | `/habitaciones/gestionar`, `/habitaciones/crear`, `/habitaciones/tipos` | Admin | Administrar habitaciones, imágenes y tipos |
 | `/usuarios`, `/usuarios-crear`, `/usuarios-edit` | Admin | Administrar usuarios y roles |
-| `/mensajes` | Admin | Bandeja de mensajes de contacto |
-| `/cargos` | Admin | Consumos y cuentas: cargar a la reserva activa o a la cuenta de socio y cobrar al check-out o a fin de mes |
+| `/mensajes` | Admin y recepción | Bandeja de mensajes de contacto |
+| `/cargos` | Admin y recepción | Consumos y cuentas: cargar a la reserva activa o a la cuenta de socio y cobrar al check-out o a fin de mes |
 | `/eventos/gestionar` | Admin | Crear, editar, publicar y eliminar eventos (con imagen) |
 | `/socios` | Admin | Programa de socios: reservas para sugerir, beneficios de Ocasional y Miembro, asignar categoría |
 
@@ -79,7 +112,7 @@ npm run cypress      # o abre Cypress para verlas paso a paso
 
 | Archivo | Flujo que prueba |
 |---|---|
-| `01-login` | Validaciones, credenciales incorrectas, ingreso del admin, rutas protegidas, recuperar contraseña |
+| `01-login` | Validaciones, credenciales incorrectas, ingreso del admin, cuenta demo, rutas protegidas, recuperar contraseña |
 | `02-registro` | Validaciones, contraseñas distintas, registro completo, error del servidor |
 | `03-navbar` | Menú del admin y del cliente, campana de respuestas, cerrar sesión |
 | `04-reserva-deportiva-cliente` | Catálogo, filtro, calendario y botones de hora, implementos sugeridos, hora local, error 409, cancelar |
@@ -126,6 +159,13 @@ src/
 │   ├── habitaciones/        # Catálogo, detalle, gestión, crear y tipos de habitación
 │   ├── reservasHoteleras/   # Mis reservas y gestión de reservas de hotel (admin)
 │   ├── recepcion/           # Reservar a nombre de un cliente (admin)
+│   ├── calendario/          # Ocupación semanal (admin)
+│   ├── reportes/            # Reservas e ingresos por fechas, Excel y PDF (admin)
+│   ├── eventos/             # Agenda del club y su gestión (admin)
+│   ├── membresias/          # Programa de socios
+│   ├── cargos/              # Consumos y cuentas
+│   ├── notificaciones/      # Campana del cliente
+│   ├── calificaciones/      # Estrellas y opiniones
 │   └── mensajes/            # Contacto, mis mensajes y bandeja del admin
 └── shared/                  # Lo que usan varios módulos
     ├── api/                 # apiUtils (URL base, headers, manejo de errores y sesión)
@@ -134,7 +174,7 @@ src/
     ├── hooks/               # Pendientes, avisos en vivo del admin, eventos de reservas
     ├── layout/              # Layout principal (Navbar + contenido + Footer)
     ├── styles/              # Tema (claro/oscuro), paneles, catálogos, botones y calendarios
-    └── utils/               # Fechas en hora local, formatos (es-CO), imágenes, escapeHtml
+    └── utils/               # Fechas en hora local, formatos (es-CO), imágenes, contacto del club, escapeHtml
 ```
 
 **Regla:** si algo solo lo usa un módulo, va dentro de ese módulo; si lo usan dos

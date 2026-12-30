@@ -1,15 +1,15 @@
 import { API_URL } from "../../../shared/api/apiUtils";
 
-import imgFutbol from "../../../assets/futbol.png";
-import imgBasket from "../../../assets/basketball.png";
-import imgTennis from "../../../assets/imgTennis.png";
-import imgNatacion from "../../../assets/natacion.png";
-import imgGolf from "../../../assets/golf.jpg";
-import imgVoleybol from "../../../assets/imgVoleybol.png";
-import imgPingPong from "../../../assets/imgPingPong.png";
-import imgPatinaje from "../../../assets/imgPatinaje.png";
-import imgHockey from "../../../assets/imgHockey.png";
-import imgCiclismo from "../../../assets/imgCiclismo.png";
+import imgFutbol from "../../../assets/futbol.webp";
+import imgBasket from "../../../assets/basketball.webp";
+import imgTennis from "../../../assets/imgTennis.webp";
+import imgNatacion from "../../../assets/natacion.webp";
+import imgGolf from "../../../assets/golf.webp";
+import imgVoleybol from "../../../assets/imgVoleybol.webp";
+import imgPingPong from "../../../assets/imgPingPong.webp";
+import imgPatinaje from "../../../assets/imgPatinaje.webp";
+import imgHockey from "../../../assets/imgHockey.webp";
+import imgCiclismo from "../../../assets/imgCiclismo.webp";
 
 // Imagen por defecto según el deporte (se usa cuando el admin no subió una).
 // La clave es el nombre del deporte sin tildes y en minúsculas.

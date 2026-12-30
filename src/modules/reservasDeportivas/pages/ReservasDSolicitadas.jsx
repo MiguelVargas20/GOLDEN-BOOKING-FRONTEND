@@ -48,10 +48,7 @@ function ReservasDSolicitadas() {
       })}
       obtenerId={(r) => r.idD}
       columnas={columnas}
-      detalles={(r) => ({
-        Espacio: r.tCancha,
-        Fecha: `${fecha(r.fInicioReserva)} · ${hora(r.fInicioReserva)} – ${hora(r.fFinReserva)}`,
-      })}
+      ficha={(r) => ({ tipo: "DEPORTE", lugar: r.tCancha, inicio: r.fInicioReserva, fin: r.fFinReserva })}
       textoVacio="No tienes reservas deportivas aún. ¡Reserva tu primer espacio desde el catálogo!"
       accionesExtra={
         <button type="button" className="btn-gb btn-gb-primary btn-gb-sm" onClick={() => navigate("/reservas-deportivas")}>

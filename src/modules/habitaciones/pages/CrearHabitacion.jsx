@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Row, Col, Form, Alert, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsArrowLeft, BsPlusLg } from "react-icons/bs";
 import { crearHabitacion, listarTiposHabitacion, subirImagenHabitacion } from "../api/HabitacionApi";
 import SelectorImagen from "../../../shared/components/SelectorImagen";
@@ -79,14 +79,13 @@ export default function CrearHabitacion() {
             icon: "warning",
             title: "Habitación creada sin imagen",
             text: `${err.message} Puedes subirla después desde "Gestionar habitaciones".`,
-            confirmButtonColor: "#f38d1e",
           });
           navigate("/habitaciones/gestionar");
           return;
         }
       }
 
-      await Swal.fire({ icon: "success", title: "Habitación registrada", timer: 1500, showConfirmButton: false });
+      Swal.fire({ icon: "success", title: "Habitación registrada", timer: 1500, showConfirmButton: false });
       navigate("/habitaciones/gestionar");
     } catch (err) {
       setError(err.message || "No se pudo registrar la habitación.");

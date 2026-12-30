@@ -1,359 +1,299 @@
-.navbarLogo {
-    height: 55px;
-    width: auto;
-    display: block;
-    margin: 0;
+/* ═══════════════════════════════════════════════════════════
+   BARRA DE NAVEGACIÓN
+   Escritorio (≥ 992px): logo · opciones · acciones en una fila.
+   Móvil: logo · acciones, y las opciones se despliegan debajo.
+   Los colores salen de theme.css: sirve igual en modo oscuro.
+   ═══════════════════════════════════════════════════════════ */
+
+.barra {
+  min-height: var(--gb-alto-barra);
+  padding: 0 clamp(12px, 3vw, 40px);
+  gap: 0 12px;
+  background: var(--gb-surface);
+  border-bottom: 1px solid var(--gb-border);
+}
+/* Un poco translúcida: al bajar se intuye el contenido que pasa por detrás */
+@supports (backdrop-filter: blur(1px)) and (background: color-mix(in srgb, red, blue)) {
+  .barra {
+    background: color-mix(in srgb, var(--gb-surface) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
 }
 
-.customNavbar {
-    border-bottom: 1px solid var(--gb-border, #f0f0f0);
-    padding-top: 10px;
-    padding-bottom: 8px;
-    min-height: 70px;
-    display: flex;
-    align-items: center;
+.marca { margin: 0; padding: 0; flex: none; }
+.logo { height: 50px; width: auto; display: block; }
+
+/* ── Opciones ─────────────────────────────────────────────── */
+.opciones { position: relative; }
+
+.opcion:global(.nav-link),
+.opcion > :global(.nav-link) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px !important;
+  border-radius: var(--gb-radio-control);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--gb-text-primary);
+  transition: color 0.2s, background-color 0.2s;
+}
+.opcion:global(.nav-link):hover,
+.opcion > :global(.nav-link):hover,
+.opcion > :global(.nav-link.show) { color: var(--gb-item-title); background: var(--gb-surface-hover); }
+.opcion[data-actual="true"]:global(.nav-link),
+.opcion[data-actual="true"] > :global(.nav-link) { color: var(--gb-item-title); font-weight: 600; }
+
+/* La flecha propia reemplaza a la de Bootstrap y gira al abrir */
+.opcion > :global(.dropdown-toggle)::after,
+.usuarioBoton::after { display: none !important; }
+.flecha { font-size: 0.7rem; opacity: 0.65; flex: none; transition: transform 0.25s var(--gb-curva); }
+:global(.dropdown-toggle.show) .flecha { transform: rotate(180deg); }
+
+.linea { display: none; }
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #c9302c;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.navLink {
-    color: var(--gb-text-primary, #4a5568) !important;
-    font-weight: 600;
-    margin: 0 10px;
-    font-size: 0.85rem !important;
-    display: flex;
-    align-items: center;
-    height: 100%;
-    padding: 0 !important;
-    font-family: 'Poppins', sans-serif !important;
+/* ── Menús desplegables ───────────────────────────────────── */
+.conMenu > :global(.dropdown-menu),
+.usuarioMenu {
+  --bs-dropdown-bg: var(--gb-surface);
+  padding: 10px;
+  border: 1px solid var(--gb-border);
+  border-radius: var(--gb-radio);
+  box-shadow: var(--gb-sombra-alta);
 }
 
-.navLink :global(.dropdown-toggle) {
-    font-size: 0.82rem !important;
-    color: var(--gb-text-primary, #4a5568) !important;
-    font-weight: 600 !important;
-    padding: 0 !important;
+.seccion { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.seccionTitulo {
+  padding: 6px 10px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600;
+  color: var(--gb-primary-text) !important;
 }
 
-.navLink:hover,
-.navLink :global(.dropdown-toggle):hover {
-    color: #f68b1e !important;
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px !important;
+  border-radius: 12px;
+  white-space: normal;
+  color: var(--gb-text-primary);
+  transition: background-color 0.18s;
+}
+.item:hover, .item:focus-visible { background: var(--gb-item-hover); color: var(--gb-text-primary); }
+.item:active { background: var(--gb-icon-bg); color: inherit; }
+.item[aria-current="page"] { background: var(--gb-icon-bg); }
+
+.itemIcono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--gb-icon-bg);
+  color: var(--gb-primary-titulo);
+  font-size: 1.15rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+.item:hover .itemIcono, .item[aria-current="page"] .itemIcono { background: var(--gb-primary); color: #fff; }
+
+.itemTexto { display: grid; min-width: 0; }
+.itemTexto strong { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: var(--gb-item-title); }
+.itemTexto small { font-size: 0.81rem; color: var(--gb-item-text); }
+
+/* ── Acciones de la derecha ───────────────────────────────── */
+.acciones { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+
+.icono {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gb-text-primary);
+  transition: background-color 0.2s, color 0.2s;
+}
+.icono:hover, .icono[aria-current="page"] { background: var(--gb-surface-hover); color: var(--gb-primary-text); }
+.iconoTema { display: grid; place-items: center; }
+
+.aviso {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #c9302c;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--gb-surface);
 }
 
-.themeBtn {
-    background: none;
-    border: 1px solid var(--gb-border, #e2e8f0);
-    border-radius: 50%;
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--gb-text-muted, #718096);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0;
+.usuario { margin-left: 6px; }
+.usuarioBoton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--gb-border);
+  border-radius: 999px;
+  background: var(--gb-surface);
+  color: var(--gb-text-primary);
+  transition: border-color 0.2s, background-color 0.2s;
 }
-
-.themeBtn:hover {
-    background-color: var(--gb-surface-hover, #f7fafc);
-    color: #f68b1e;
-    border-color: #f68b1e;
+.usuarioBoton:hover, .usuarioBoton:global(.show) { border-color: var(--gb-primary); background: var(--gb-surface-hover); }
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gb-icon-bg);
+  color: var(--gb-primary-text);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
+.usuarioTexto { display: grid; text-align: left; line-height: 1.2; max-width: 150px; }
+.usuarioNombre { font-size: 0.88rem; font-weight: 600; color: var(--gb-item-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usuarioRol { font-size: 0.78rem; color: var(--gb-text-muted); }
 
-.userInfo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 15px;
-    border-radius: 25px;
-    background-color: var(--gb-user-bg, #fef9f0);
-    border: 1px solid var(--gb-user-border, #fae5d3);
-    line-height: 1;
-    max-width: 220px;
+.usuarioMenu { position: absolute; right: 0; left: auto; margin-top: 8px !important; min-width: 230px; }
+.usuarioCabecera { display: grid; padding: 6px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--gb-border); }
+.usuarioCabecera strong { font-size: 0.92rem; color: var(--gb-item-title); }
+.usuarioCabecera span { font-size: 0.81rem; color: var(--gb-text-muted); }
+.usuarioOpcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 10px !important;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--gb-text-primary);
 }
+.usuarioOpcion:hover, .usuarioOpcion:focus-visible, .usuarioOpcion:active { background: var(--gb-item-hover); color: var(--gb-item-title); }
+.salir { color: var(--gb-status-danger-text); }
+.salir:hover, .salir:focus-visible, .salir:active { background: var(--gb-status-danger-bg); color: var(--gb-status-danger-text); }
 
-.userIcon {
-    color: #f68b1e;
-    flex-shrink: 0;
-}
+/* ── Botón de menú (móvil): tres rayas que se vuelven una X ─── */
+.hamburguesa { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; box-shadow: none !important; }
+.rayas { display: grid; gap: 5px; width: 22px; }
+.rayas i { height: 2px; border-radius: 2px; background: var(--gb-item-title); transition: transform 0.28s var(--gb-curva), opacity 0.2s; }
+.rayas[data-abierto="true"] i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.rayas[data-abierto="true"] i:nth-child(2) { opacity: 0; }
+.rayas[data-abierto="true"] i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-.userName {
-    font-weight: 600;
-    font-size: 0.78rem;
-    color: var(--gb-text-primary, #4a5568);
-    font-family: 'Poppins', sans-serif !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
-    min-width: 0;
-    display: block;
-}
-
-.adminBadge {
-    background-color: #f68b1e;
-    color: #ffffff;
-    font-size: 0.65rem;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 10px;
-    letter-spacing: 0.5px;
-    flex-shrink: 0;
-}
-
-.clientBadge {
-    background-color: #0d6efd;
-    color: #ffffff;
-    font-size: 0.75rem;
-    font-weight: bold;
-    padding: 2px 8px;
-    border-radius: 4px;
-    flex-shrink: 0;
-}
-
-.logoutBtn {
-    background: none;
-    border: 1px solid var(--gb-border-danger, #fed7d7);
-    border-radius: 50%;
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #e53e3e;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0;
-}
-
-.logoutBtn:hover {
-    background-color: var(--gb-danger-hover, rgba(229, 62, 62, 0.1));
-    border-color: #e53e3e;
-}
-
-.adminLoginBtn {
-    background-color: #f68b1e !important;
-    border: none !important;
-    border-radius: 10px !important;
-    padding: 7px 16px !important;
-    font-weight: 700 !important;
-    font-size: 0.78rem !important;
-    font-family: 'Poppins', sans-serif !important;
-}
-
-.adminLoginBtn:hover {
-    background-color: #e67e22 !important;
-}
-
-.servicesDropdown :global(.dropdown-menu) {
-    background-color: var(--gb-surface, #ffffff) !important;
-    border: 1px solid var(--gb-border, transparent) !important;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
-    padding: 1rem;
-    min-width: 280px;
-}
-
-/* ── Menú "Servicios": secciones en columnas (escritorio) ── */
-.megaMenu {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(230px, 1fr));
-    gap: 4px 16px;
-}
-
-/* Menú de 2 columnas con 4 secciones (cliente): cuadrícula 2×2 sin líneas de más */
-.megaMenu:not(.megaMenuCuatro) .megaSeccion:nth-child(odd) {
-    border-left: none;
-    padding-left: 0;
-}
-
-.megaMenu:not(.megaMenuCuatro) .megaSeccion:nth-child(n + 3) {
-    border-top: 1px solid var(--gb-border, #e2e8f0);
-    padding-top: 8px;
-    margin-top: 4px;
-}
-
-/* Servicios del admin: 4 columnas en pantallas anchas, 2×2 en portátiles */
-.megaMenuCuatro {
-    grid-template-columns: repeat(4, minmax(210px, 1fr));
-}
-
-@media (min-width: 992px) and (max-width: 1299.98px) {
-    .megaMenuCuatro {
-        grid-template-columns: repeat(2, minmax(240px, 1fr));
-        gap: 12px 16px;
-    }
-    .megaMenuCuatro .megaSeccion:nth-child(odd) {
-        border-left: none;
-        padding-left: 0;
-    }
-    .megaMenuCuatro .megaSeccion:nth-child(n + 3) {
-        border-top: 1px solid var(--gb-border, #e2e8f0);
-        padding-top: 8px;
-    }
-}
-
-/* En escritorio el menú se centra bajo "Servicios" y no se sale de la pantalla */
+/* ── Escritorio ───────────────────────────────────────────── */
 @media (min-width: 992px) {
-    .servicesDropdown :global(.dropdown-menu) {
-        left: 50% !important;
-        transform: translateX(-50%);
-        max-width: calc(100vw - 32px);
-    }
-}
+  .hamburguesa { display: none; }
+  .opciones { margin-inline: auto; gap: 2px; }
+  .conMenu { position: relative; }
 
-.megaSeccion {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.megaSeccion + .megaSeccion {
-    border-left: 1px solid var(--gb-border, #e2e8f0);
-    padding-left: 16px;
-}
-
-.megaTitulo {
-    font-size: 0.7rem !important;
-    font-weight: 700 !important;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--gb-primary, #f38d1e) !important;
-    padding: 4px 12px 8px !important;
-    font-family: 'Poppins', sans-serif !important;
-}
-
-/* Móvil / tablet: el menú fluye dentro de la barra desplegada y las secciones se apilan */
-@media (max-width: 991.98px) {
-    .servicesDropdown {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .servicesDropdown :global(.dropdown-menu) {
-        position: static !important;
-        transform: none !important;
-        width: 100%;
-        min-width: 0;
-        margin-top: 6px;
-        box-shadow: none !important;
-        text-align: left;
-        /* Que no tape toda la pantalla: scroll interno si no cabe */
-        max-height: 60vh;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-    }
-
-    .megaMenu,
-    .megaMenuCuatro {
-        grid-template-columns: 1fr;
-    }
-
-    .megaSeccion + .megaSeccion {
-        border-left: none;
-        padding-left: 0;
-        border-top: 1px solid var(--gb-border, #e2e8f0);
-        padding-top: 8px;
-        margin-top: 4px;
-    }
-}
-
-.dropdownItemCustom {
-    display: flex !important;
-    align-items: center;
-    padding: 10px 12px !important;
-    border-radius: 8px !important;
-    transition: background 0.2s ease;
-    white-space: normal;
-}
-
-.dropdownItemCustom:hover {
-    background-color: var(--gb-item-hover, #fef9f0) !important;
-}
-
-.iconBox {
-    background-color: var(--gb-icon-bg, #fff4e6);
-    color: #f68b1e;
-    width: 38px;
-    height: 38px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    margin-right: 12px;
-    flex-shrink: 0;
-}
-
-.itemTitle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    color: var(--gb-item-title, #333333);
-    font-size: 0.82rem;
-    line-height: 1.2;
-    font-family: 'Poppins', sans-serif !important;
-}
-
-.itemText {
+  .linea {
     display: block;
-    color: var(--gb-item-text, #777777);
-    font-size: 0.72rem;
-    font-weight: 400;
-    font-family: 'Poppins', sans-serif !important;
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 1px;
+    height: 3px;
+    background: var(--gb-primary);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .conMenu > :global(.dropdown-menu) {
+    left: 50%;
+    margin-top: 10px;
+    min-width: 290px;
+    translate: -50% 0;
+  }
+  .ancho > :global(.dropdown-menu.show) { display: grid; grid-template-columns: repeat(2, 280px); gap: 12px; }
+
+  /* Abrir y cerrar: aparece y sube un poco. `display` también se anima para
+     que al cerrar no desaparezca de golpe. */
+  .conMenu > :global(.dropdown-menu),
+  .usuarioMenu { opacity: 0; }
+  .conMenu > :global(.dropdown-menu.show),
+  .usuarioMenu:global(.show) { opacity: 1; }
 }
 
-.navLink,
-.userName,
-.adminBadge,
-.itemTitle,
-.itemText,
-.adminLoginBtn {
-    font-family: 'Poppins', sans-serif !important;
+@media (min-width: 992px) and (max-width: 1239.98px) {
+  .usuarioTexto { display: none; }
+  .usuarioBoton { padding-right: 10px; }
+  .opcion:global(.nav-link), .opcion > :global(.nav-link) { padding: 0 11px !important; }
 }
 
-/* ── DARK MODE (explícito, no solo variables) ──────────────
-   El resto de la app usa overrides explícitos por atributo en
-   dark-mode-overrides.css, pero ese archivo no puede alcanzar
-   estas clases porque son de un CSS Module (hash único por
-   build). Por eso el fallback a blanco se colaba a veces.
-   Se pone aquí mismo, con :global(), para que sí aplique. */
-:global([data-bs-theme='dark']) .servicesDropdown :global(.dropdown-menu) {
-    background-color: #1a202c !important;
-    border-color: #2d3748 !important;
+/* ── Móvil y tablet ───────────────────────────────────────── */
+@media (max-width: 991.98px) {
+  /* Se abre por encima del contenido: antes lo empujaba hacia abajo */
+  .desplegado {
+    position: absolute; inset: 100% 0 auto; padding-inline: clamp(12px, 3vw, 40px);
+    background: var(--gb-surface); border-bottom: 1px solid var(--gb-border); box-shadow: var(--gb-sombra-alta);
+  }
+  .desplegado:global(.collapsing) { transition: height 0.26s var(--gb-curva); }
+  /* Si el menú es más alto que la pantalla, se desplaza por dentro */
+  .opciones { max-height: calc(100dvh - var(--gb-alto-barra)); overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 16px; gap: 2px; }
+  .opcion[data-actual="true"]:global(.nav-link),
+  .opcion[data-actual="true"] > :global(.nav-link) { background: var(--gb-icon-bg); }
+  .opcion .flecha { margin-left: auto; }
+  .conMenu > :global(.dropdown-menu) { position: static; margin: 4px 0 8px; box-shadow: none; background: transparent; border: 0; padding: 0 0 0 6px; }
+  .seccion + .seccion { margin-top: 8px; }
+  .usuarioTexto { display: none; }
+  .usuarioBoton { padding: 3px; border-color: transparent; background: none; }
+  .usuarioBoton .flecha { display: none; }
+  .usuario { margin-left: 2px; }
+}
+@media (max-width: 420px) {
+  .logo { height: 42px; }
+  .icono { width: 40px; }
 }
 
-:global([data-bs-theme='dark']) .dropdownItemCustom:hover {
-    background-color: #2d3748 !important;
+/* ── Movimiento ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .linea { transition: transform 0.4s var(--gb-curva), opacity 0.2s; }
+  .iconoTema { animation: girar 0.4s var(--gb-curva); }
+  .aviso { animation: saltar 0.4s var(--gb-curva); }
 }
-
-:global([data-bs-theme='dark']) .iconBox {
-    background-color: #3a2e1a;
+@media (prefers-reduced-motion: no-preference) and (min-width: 992px) {
+  .conMenu > :global(.dropdown-menu),
+  .usuarioMenu {
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease-out, transform 0.24s var(--gb-curva), display 0.24s;
+    transition-behavior: allow-discrete;
+  }
+  .conMenu > :global(.dropdown-menu.show),
+  .usuarioMenu:global(.show) { transform: none; }
+  @starting-style {
+    .conMenu > :global(.dropdown-menu.show),
+    .usuarioMenu:global(.show) { opacity: 0; transform: translateY(-8px); }
+  }
 }
-
-:global([data-bs-theme='dark']) .itemTitle {
-    color: #f7fafc;
-}
-
-:global([data-bs-theme='dark']) .itemText {
-    color: #a0aec0;
-}
-/* Contador de reservas pendientes de aprobación (solo admin) */
-.pendienteBadge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    margin-left: 6px;
-    border-radius: 999px;
-    background: #e53e3e;
-    color: #fff;
-    font-size: 0.65rem;
-    font-weight: 800;
-    line-height: 1;
-    vertical-align: middle;
-}
+@keyframes girar { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
+@keyframes saltar { from { transform: scale(0.4); } 60% { transform: scale(1.15); } }

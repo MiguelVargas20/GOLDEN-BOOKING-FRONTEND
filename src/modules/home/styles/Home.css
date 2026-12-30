@@ -1,212 +1,89 @@
-/* Se quitó "body { background: #fff }": se aplicaba a TODA la app (el CSS se
-   empaqueta junto) y pisaba el fondo del modo oscuro. El fondo lo define index.css. */
+/* Portada del cliente */
 
-/* NOTA: se eliminó un bloque de reglas .navbar / .Header / .logo / .admin .h4
-   que no se usaba en ningún JSX de esta página, pero que sí se estaba
-   aplicando por accidente a la Navbar real de toda la app (react-bootstrap
-   le pone la clase "navbar" a cualquier <Navbar>, y este CSS se empaqueta
-   globalmente). El estilo real de la navbar vive en Navbar.module.css. */
+/* ── Presentación ── */
+.hm-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(420px, 66vh, 620px);
+  overflow: hidden;
+  color: #fff;
+}
+.hm-fotos { position: absolute; inset: 0; z-index: -2; }
+.hm-fotos .carousel-inner, .hm-fotos .carousel-item { height: 100%; }
+.hm-fotos .carousel-item { transition-duration: 1.4s; }
+.hm-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Sombra de izquierda a derecha: el texto se lee sobre cualquier foto */
+.hm-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(24, 15, 6, 0.84), rgba(24, 15, 6, 0.55) 48%, rgba(24, 15, 6, 0.14));
+}
+.hm-hero-contenido { padding-block: 56px; }
+.hm-hero h1 { margin: 0 0 16px; max-width: 16ch; font-size: clamp(2rem, 5.4vw, 3.9rem); line-height: 1.05; }
+.hm-hero h1 span { display: block; color: #ffc35c; font-size: 0.62em; margin-top: 10px; }
+.hm-hero p { margin: 0 0 28px; max-width: 46ch; font-size: 1.12rem; }
+.hm-hero-botones { display: flex; flex-wrap: wrap; gap: 12px; }
+.hm-boton-vidrio { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.55); color: #fff; }
+.hm-boton-vidrio:hover { background: rgba(255, 255, 255, 0.26); color: #fff; }
+.hm-pausa {
+  position: absolute; right: 20px; bottom: 20px;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%;
+  background: rgba(24, 15, 6, 0.5); color: #fff; font-size: 1.2rem;
+  transition: background-color 0.2s;
+}
+.hm-pausa:hover { background: rgba(24, 15, 6, 0.8); }
 
-/* --- Estilos Globales y Tipografía --- */
-.bungee-regular {
-    font-family: "Bungee", sans-serif;
-    font-weight: 400;
+/* ── Títulos de sección (también los usa Próximos eventos) ── */
+.hm-seccion { padding-block: 56px; }
+.hm-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 20px; margin-bottom: 22px; }
+.hm-cabecera h2, .hm-porque h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: -0.02em; text-wrap: balance; }
+.hm-enlace { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--gb-primary-text); text-decoration: none; }
+.hm-enlace svg { transition: transform 0.2s var(--gb-curva); }
+.hm-enlace:hover svg { transform: translateX(4px); }
+
+/* ── Instalaciones ── */
+.hm-instalaciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.hm-instalacion {
+  position: relative; overflow: hidden; display: block; aspect-ratio: 4 / 5;
+  border-radius: var(--gb-radio); color: #fff; text-decoration: none;
+  box-shadow: var(--gb-sombra); transition: box-shadow 0.25s;
+}
+.hm-instalacion:hover { box-shadow: var(--gb-sombra-alta); }
+.hm-instalacion img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--gb-curva); }
+.hm-instalacion span {
+  position: absolute; inset: auto 0 0; display: grid; padding: 56px 16px 16px; font-size: 0.9rem;
+  background: linear-gradient(transparent, rgba(24, 15, 6, 0.85));
+}
+.hm-instalacion strong { font-size: 1.15rem; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .hm-instalacion:hover img { transform: scale(1.06); }
 }
 
-.text-orange {
-    color: #f38d1e !important;
+/* ── Por qué elegirnos ── */
+.hm-porque { padding-block: 64px; background: var(--gb-icon-bg); }
+[data-bs-theme="dark"] .hm-porque { background: var(--gb-surface); }
+.hm-porque-rejilla { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 80px); align-items: center; }
+.hm-porque-intro { margin: 10px 0 28px; font-size: 1.05rem; }
+.hm-porque ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.hm-porque li { display: flex; gap: 16px; }
+.hm-porque h3 { margin: 0 0 2px; font-size: 1.08rem; }
+.hm-porque li p { margin: 0; }
+.hm-porque-icono {
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px;
+  border-radius: 14px; background: var(--gb-primary); color: #fff; font-size: 1.3rem;
 }
+.hm-porque-rejilla > img { width: 100%; max-height: 460px; object-fit: cover; border-radius: var(--gb-radio); box-shadow: var(--gb-sombra-alta); }
 
-/* --- Hero / Carrusel --- */
-.hero-carousel-wrapper {
-    margin: 20px auto;
-    width: 95%;
-    border-radius: 20px;
-    overflow: hidden;
-    position: relative;
-}
-
-.hero-img {
-    height: 500px;
-    object-fit: cover;
-    filter: brightness(0.7);
-}
-
-.hero-caption-custom {
-    text-align: left !important;
-    left: 8% !important;
-    right: auto !important;
-    top: 50% !important;
-    bottom: auto !important;
-    transform: translateY(-50%);
-    padding-bottom: 0 !important;
-}
-
-.premium-tag {
-    background-color: #f38d1e;
-    color: white;
-    padding: 5px 12px;
-    font-size: 0.7rem;
-    font-weight: bold;
-    border-radius: 4px;
-    display: inline-block;
-    margin-bottom: 15px;
-}
-
-.hero-title {
-    font-size: 3.5rem;
-    font-weight: 800;
-    line-height: 1.1;
-    max-width: 600px;
-    text-align: left;
-}
-
-.orange-text {
-    color: #f38d1e;
-}
-
-.hero-subtitle {
-    font-size: 1.1rem;
-    max-width: 500px;
-    margin: 20px 0;
-    color: white;
-    opacity: 0.9;
-}
-
-.hero-buttons {
-    display: flex;
-    gap: 15px;
-}
-
-/* --- Botones --- */
-.btn-outline-glass {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    color: white !important;
-    padding: 12px 30px !important;
-    backdrop-filter: blur(5px);
-    font-weight: 600 !important;
-}
-
-/* --- Secciones e Instalaciones --- */
-.facility-card {
-    border-radius: 20px !important;
-    overflow: hidden;
-    transition: transform 0.3s ease;
-}
-
-.facility-card:hover {
-    transform: translateY(-5px);
-}
-
-.img-container {
-    width: 100%;
-    height: 180px;
-    overflow: hidden;
-}
-
-.facility-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* --- Sección "Por qué elegirnos" --- */
-.why-choose-section {
-    background-color: #fdfaf7;
-    border-radius: 30px; /* Añadido para suavizar la sección */
-}
-
-.feature-item {
-    background-color: white;
-    padding: 20px;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-    transition: transform 0.3s ease;
-    margin-bottom: 50px; /* Ajustado de 50px a 25px para mejor balance */
-}
-
-.feature-item:hover {
-    transform: translateX(10px);
-}
-
-.icon-box {
-    width: 60px;
-    height: 60px;
-    min-width: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    font-size: 1.5rem;
-}
-
-.rounded-custom {
-    border-radius: 25px !important;
-    border: 12px solid white;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-}
-.hero-title,
-.premium-tag,
-.hero-subtitle {
-    color: #ffffff !important;
-}
-
-/* --- Responsive: Hero / Carrusel ---
-   Sin esto, el título (3.5rem) + subtítulo + botones se centran
-   verticalmente dentro de una imagen de 500px de alto envuelta en
-   .hero-carousel-wrapper, que tiene overflow: hidden. En pantallas
-   angostas el título envuelve a más líneas de las que caben y el
-   contenido (sobre todo los botones, más abajo) queda cortado. */
-@media (max-width: 768px) {
-    .hero-img {
-        height: 420px;
-    }
-
-    .hero-title {
-        font-size: 2rem;
-        max-width: 90%;
-    }
-
-    .hero-subtitle {
-        font-size: 0.95rem;
-        margin: 12px 0;
-    }
-
-    .hero-buttons {
-        flex-wrap: wrap;
-    }
-
-    .hero-buttons .btn-gb-lg,
-    .hero-buttons .btn-outline-glass {
-        padding: 10px 18px !important;
-        font-size: 0.85rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .hero-img {
-        height: 380px;
-    }
-
-    .hero-title {
-        font-size: 1.5rem;
-    }
-
-    .hero-caption-custom {
-        left: 6% !important;
-    }
-}
-
-/* --- Responsive: header de "Instalaciones" ---
-   .instalaciones-header pone el título y el link "Ver todos" en la
-   misma fila con justify-content-between. En pantallas angostas
-   (<480px) el título en Bungee + el link no caben en una sola línea
-   y se cortaban contra el borde del contenedor. */
-@media (max-width: 480px) {
-    .instalaciones-header {
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: flex-start !important;
-    }
+@media (max-width: 767.98px) {
+  .hm-instalaciones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hm-instalacion { aspect-ratio: 1; }
+  .hm-instalacion:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+  .hm-porque-rejilla { grid-template-columns: minmax(0, 1fr); }
+  .hm-porque-rejilla > img { max-height: 260px; }
+  .hm-hero::after { background: rgba(24, 15, 6, 0.62); }
 }

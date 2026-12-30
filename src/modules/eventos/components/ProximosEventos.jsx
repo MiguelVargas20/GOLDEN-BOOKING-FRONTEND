@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import { Container } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { BsStars } from "react-icons/bs";
+import { BsArrowRight, BsStars } from "react-icons/bs";
 import { listarProximosEventos } from "../api/EventoApi";
 import TarjetaEvento from "./TarjetaEvento";
 import "../styles/Eventos.css";
+
+// Lo último que llegó: al volver al inicio se muestra de una vez, sin empujar la página
+let ultimos = [];
 
 /**
  * Sección "Próximos eventos" arriba en la portada del cliente.
  * Si no hay eventos publicados (o falla la carga) no ocupa espacio.
  */
 export default function ProximosEventos({ maximo = 3 }) {
-  const [eventos, setEventos] = useState([]);
+  const [eventos, setEventos] = useState(ultimos);
 
   useEffect(() => {
-    listarProximosEventos().then(setEventos).catch(() => setEventos([]));
+    listarProximosEventos().then((lista) => { ultimos = lista; setEventos(lista); }).catch(() => setEventos([]));
   }, []);
 
   if (eventos.length === 0) return null;
@@ -23,14 +26,14 @@ export default function ProximosEventos({ maximo = 3 }) {
   return (
     <section className="ev-home" aria-labelledby="ev-home-titulo">
       <Container>
-        <div className="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div className="hm-cabecera">
           <div>
-            <span className="text-orange fw-bold small d-inline-flex align-items-center gap-1">
-              <BsStars /> {nuevos > 0 ? `${nuevos} ${nuevos === 1 ? "evento nuevo" : "eventos nuevos"}` : "Agenda del club"}
-            </span>
-            <h2 id="ev-home-titulo" className="bungee-regular m-0">PRÓXIMOS EVENTOS</h2>
+            {nuevos > 0 && (
+              <span className="ev-nuevos"><BsStars /> {nuevos} {nuevos === 1 ? "evento nuevo" : "eventos nuevos"}</span>
+            )}
+            <h2 id="ev-home-titulo">Próximos eventos</h2>
           </div>
-          <Link to="/eventos" className="text-orange fw-bold text-decoration-none small">Ver todos los eventos →</Link>
+          <Link to="/eventos" className="hm-enlace">Ver todos los eventos <BsArrowRight /></Link>
         </div>
         <div className="ev-grid">
           {eventos.slice(0, maximo).map((ev) => <TarjetaEvento key={ev.id} evento={ev} compacta />)}

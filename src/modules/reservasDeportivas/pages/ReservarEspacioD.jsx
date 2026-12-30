@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate, Navigate } from "react-router-dom";
 import { Form } from "react-bootstrap";
-import Swal from "sweetalert2";
-import { BsClock, BsPeople, BsCashCoin, BsArrowLeft, BsCheck2, BsAward } from "react-icons/bs";
+import Swal from "../../../shared/utils/alertas";
+import { BsClock, BsPeople, BsCashCoin, BsArrowLeft, BsCheck2, BsAward, BsCalendarPlus } from "react-icons/bs";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../styles/GestionEspacios.css";
@@ -13,7 +13,7 @@ import { useReservasDeporte } from "../hooks/useReservasDeporte";
 import { useRequierePerfilCompleto } from "../../../shared/hooks/useRequirePerfilCompleto.js";
 import { imagenEspacio, usarImagenDeRespaldo } from "../utils/imagenEspacio";
 import { pesos } from "../../../shared/utils/formato";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
+import FichaReserva from "../../../shared/components/reservas/FichaReserva";
 import { aFecha, aTextoFecha } from "../../../shared/utils/fechas";
 import { toLocalISOString } from "../utils/horarioEspacio";
 import CampoFecha from "../../../shared/components/fechas/CampoFecha";
@@ -79,37 +79,38 @@ function ReservarEspacioD() {
     if (!docUsuario) return;
 
     if (!inicio) {
-      Swal.fire({ title: "Elige tu horario", text: "Selecciona el día y la hora de entrada.", icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Elige tu horario", text: "Selecciona el día y la hora de entrada.", icon: "warning" });
       return;
     }
     if (ocupado) {
-      Swal.fire({ title: "Horario no disponible", text: "Ese horario se cruza con otra reserva. Elige otro.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Horario no disponible", text: "Ese horario se cruza con otra reserva. Elige otro.", icon: "error" });
       return;
     }
     const problema = validarMiembros(miembros, docUsuario);
     if (problema) {
-      Swal.fire({ title: "Revisa los acompañantes", text: problema, icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Revisa los acompañantes", text: problema, icon: "warning" });
       return;
     }
 
     const { isConfirmed } = await Swal.fire({
       title: "¿Enviar solicitud de reserva?",
-      html: `
-        <div class="gb-swal-detalle">
-          <div><span>Espacio</span><strong>${escapeHtml(espacio.nombre)}</strong></div>
-          <div><span>Fecha</span><strong>${inicio.toLocaleDateString("es-CO")}</strong></div>
-          <div><span>Horario</span><strong>${hora} – ${aHora(aMinutos(hora) + duracion)}</strong></div>
-          ${textoImplementos ? `<div><span>Implementos</span><strong>${escapeHtml(textoImplementos)}</strong></div>` : ""}
-          <div><span>Personas</span><strong>${miembros.length + 1}</strong></div>
-          <div><span>Total estimado</span><strong>${pesos(total)}${descuento ? ` (−${descuento} %)` : ""}</strong></div>
-        </div>
-        <p class="gb-swal-nota">Tu reserva quedará <strong>pendiente</strong> hasta que la administración la apruebe. Te avisaremos por correo.</p>`,
-      icon: "question",
+      contenido: (
+        <>
+          <FichaReserva tipo="DEPORTE" lugar={espacio.nombre} inicio={inicio} fin={fin}
+            filas={{
+              Implementos: textoImplementos,
+              Entrenador: rqrEntrenador && "Sí",
+              Personas: miembros.length + 1,
+              "Descuento de socio": descuento > 0 && `${descuento} %`,
+            }}
+            etiquetaTotal="Total estimado" total={pesos(total)} />
+          <p className="gb-nota">Quedará <strong>pendiente</strong> hasta que la administración la apruebe. Te avisaremos por correo.</p>
+        </>
+      ),
+      icono: BsCalendarPlus,
       showCancelButton: true,
       confirmButtonText: "Sí, enviar solicitud",
       cancelButtonText: "Revisar",
-      confirmButtonColor: "#f38d1e",
-      cancelButtonColor: "#6c757d",
     });
     if (!isConfirmed) return;
 
@@ -128,11 +129,10 @@ function ReservarEspacioD() {
         title: "¡Solicitud enviada!",
         text: "Tu reserva está pendiente de aprobación. Te avisaremos por correo cuando sea confirmada.",
         icon: "success",
-        confirmButtonColor: "#f38d1e",
       });
       navigate(isAdmin() ? "/reservas-deportivas/gestionar" : "/reservas-deportivas/mis-reservas");
     } catch (err) {
-      Swal.fire({ title: "No se pudo reservar", text: err.message || "Error al conectar con el servidor.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo reservar", text: err.message || "Error al conectar con el servidor.", icon: "error" });
     } finally {
       setEnviando(false);
     }

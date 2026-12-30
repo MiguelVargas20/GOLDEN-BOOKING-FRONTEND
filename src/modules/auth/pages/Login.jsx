@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
 import { IoEyeSharp } from "react-icons/io5";
 import { FaEyeSlash } from "react-icons/fa";
+import { BsEye } from "react-icons/bs";
 import LayoutAuth from "../components/LayoutAuth";
 import { loginSchema } from "../schemas/LoginSchema";
 import { useAuth } from "../../../shared/context/AuthContext";
@@ -11,10 +12,11 @@ import { useAuth } from "../../../shared/context/AuthContext";
 /** Inicio de sesión con usuario y contraseña ("Recordarme" guarda la sesión en el navegador). */
 export default function Login() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, loginDemo } = useAuth();
   const [verPassword, setVerPassword] = useState(false);
   const [errorServidor, setErrorServidor] = useState("");
   const [recordarme, setRecordarme] = useState(false);
+  const [entrandoDemo, setEntrandoDemo] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(loginSchema) });
 
@@ -25,6 +27,18 @@ export default function Login() {
       navigate("/home");
     } catch (err) {
       setErrorServidor(err.message || "Usuario o contraseña incorrectos.");
+    }
+  };
+
+  const verDemo = async () => {
+    setErrorServidor("");
+    setEntrandoDemo(true);
+    try {
+      await loginDemo();
+      navigate("/home");
+    } catch (err) {
+      setErrorServidor(err.message || "La demo no está disponible en este momento.");
+      setEntrandoDemo(false);
     }
   };
 
@@ -61,12 +75,19 @@ export default function Login() {
           <Link to="/forgot" className="rg-enlace">¿Olvidaste tu contraseña?</Link>
         </div>
 
-        <button type="submit" className="rg-enviar" disabled={isSubmitting}>
+        <button type="submit" className="rg-enviar" disabled={isSubmitting || entrandoDemo}>
           {isSubmitting ? "Ingresando…" : "Ingresar"}
         </button>
         <button type="button" className="rg-secundario" onClick={() => navigate("/register")}>
           Crear una cuenta
         </button>
+
+        <div className="rg-demo">
+          <button type="button" onClick={verDemo} disabled={isSubmitting || entrandoDemo}>
+            <BsEye aria-hidden="true" /> {entrandoDemo ? "Abriendo la demo…" : "Ver la demo como cliente"}
+          </button>
+          <p>Sin registro ni contraseña: entras con un clic.</p>
+        </div>
       </form>
     </LayoutAuth>
   );

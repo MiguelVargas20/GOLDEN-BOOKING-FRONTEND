@@ -1,0 +1,70 @@
+/* ═══════════════════════════════════════════════════════════
+   ANIMACIONES — las mismas en toda la app.
+   Todo va dentro de prefers-reduced-motion: no-preference, así
+   quien pidió "reducir movimiento" ve la pantalla lista y quieta.
+   Solo se anima opacity y transform (no obligan a recalcular la página).
+   ═══════════════════════════════════════════════════════════ */
+
+@keyframes gb-entrar {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes gb-aparecer {
+  from { opacity: 0; }
+}
+@keyframes gb-crecer-x {
+  from { transform: scaleX(0); }
+}
+/* La franja de luz se mueve con transform: el navegador no repinta nada */
+@keyframes gb-brillo {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Los datos que llegan entran uno detrás de otro. Los marcadores de carga
+     (role="status") no: así cada pantalla se anima una vez y no dos. */
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid):not([role="status"]) > *,
+  .mensajes-page .mensaje-card {
+    animation: gb-entrar 0.32s var(--gb-curva) backwards;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+  /* Solo las filas que se alcanzan a ver: animar una tabla larga entera traba */
+  .gb-tabla tbody tr:nth-child(-n + 10) {
+    animation: gb-aparecer 0.24s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 20ms);
+  }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(2) { --i: 1; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(3) { --i: 2; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(4) { --i: 3; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(n + 5) { --i: 4; }
+
+  :is(.gb-esqueleto, .db-esqueleto)::after { animation: gb-brillo 1.4s ease-in-out infinite; }
+}
+
+/* ── Cambio de pantalla y de tema (ver utils/transicion.js) ──
+   La pantalla nueva aparece ENCIMA de la anterior, que se queda completa
+   debajo: en ningún momento se ve la página vacía. */
+::view-transition { pointer-events: none; } /* se puede seguir haciendo clic */
+::view-transition-group(*) { animation: none; } /* nada cambia de tamaño: solo se funde */
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: gb-aparecer 0.22s ease-out; }
+
+/* La barra es la misma en todas las pantallas: solo se funde al cambiar de tema */
+::view-transition-old(barra) { display: none; }
+::view-transition-new(barra) { animation: none; mix-blend-mode: normal; }
+[data-cambio-tema]::view-transition-old(barra) { display: block; animation: none; mix-blend-mode: normal; }
+[data-cambio-tema]::view-transition-new(barra) { animation: gb-aparecer 0.22s ease-out; }
+[data-cambio-tema] :is(*, *::before, *::after) { transition: none !important; }
+
+/* ── Marcadores de carga: ocupan el lugar de lo que va a llegar ── */
+.gb-esqueleto { display: block; border-radius: 8px; }
+.gb-esqueleto, .db-esqueleto { position: relative; overflow: hidden; background: var(--gb-surface-hover); }
+:is(.gb-esqueleto, .db-esqueleto)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--gb-border), transparent);
+}

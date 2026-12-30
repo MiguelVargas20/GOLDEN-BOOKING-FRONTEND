@@ -1,32 +1,35 @@
-import { Outlet } from "react-router-dom";
-import Footer from '../components/Footer'; 
+import { Suspense } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import AvisoDemo from "../components/AvisoDemo";
+import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import LoadingSpinner from "../components/LoadingSpinner";
 import { useAvisosAdmin } from "../hooks/useAvisosAdmin";
 import "./Layout.css";
 
 /**
- * Componente Layout
- * Actúa como la plantilla maestra (Master Page) de la aplicación.
- * Define la estructura global envolviendo la barra de navegación superior,
- * el contenedor dinámico de rutas hijas (<Outlet />) y el pie de página.
+ * Plantilla de las pantallas con sesión: barra de navegación (fija arriba),
+ * contenido de la ruta y pie de página.
+ *
+ * El paso de una pantalla a otra se anima en useRutaVisible; aquí la key solo
+ * hace que cada ruta empiece de cero.
  */
 export default function Layout() {
-    // Avisos en vivo de reservas para el admin (no hace nada para clientes)
-    useAvisosAdmin();
+  // Avisos en vivo de reservas para el admin (no hace nada para clientes)
+  useAvisosAdmin();
+  const { pathname } = useLocation();
 
-    return (
-        <div className="contenedor">
-            <div className="Navbar">
-                <Navbar />
-            </div>
-
-            <div className="content">
-                <Outlet />
-            </div>
-
-            <div className="footer">
-                <Footer />
-            </div>
-        </div>
-    );
+  return (
+    <div className="contenedor">
+      <a href="#contenido" className="saltar-contenido">Saltar al contenido</a>
+      <div className="barra-fija"><Navbar /></div>
+      <AvisoDemo />
+      <main className="content" id="contenido" tabIndex={-1}>
+        <Suspense fallback={<LoadingSpinner />}>
+          <div key={pathname}><Outlet /></div>
+        </Suspense>
+      </main>
+      <Footer />
+    </div>
+  );
 }

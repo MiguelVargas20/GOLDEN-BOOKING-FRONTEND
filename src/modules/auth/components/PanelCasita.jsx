@@ -33,6 +33,9 @@ const anguloDe = (horas) => {
   return mediaVuelta * 180 + cruce + (desdeArriba / 6) * 56;
 };
 
+// El sol o la luna sube una sola vez por visita, no en cada paso de login a registro
+let yaEntro = false;
+
 /**
  * Panel decorativo de las pantallas de acceso: la casita del logo bajo el cielo
  * de la hora real del usuario. El sol y la luna van en una rueda que da una
@@ -42,12 +45,12 @@ const anguloDe = (horas) => {
 export default function PanelCasita({ titulo, texto }) {
   const [medianoche] = useState(() => new Date().setHours(0, 0, 0, 0));
   const [horas, setHoras] = useState(() => horasDesde(medianoche));
-  const [enEscena, setEnEscena] = useState(false); // false: el astro aún viene subiendo
+  const [enEscena, setEnEscena] = useState(yaEntro); // false: el astro aún viene subiendo
   const [luces, setLuces] = useState(null);        // null: según la hora; true/false: las cambió el usuario
   const panelRef = useRef(null);
 
   useEffect(() => {
-    const entrada = setTimeout(() => setEnEscena(true), 60);
+    const entrada = setTimeout(() => { yaEntro = true; setEnEscena(true); }, 60);
     const reloj = setInterval(() => setHoras(horasDesde(medianoche)), 60 * 1000);
     return () => { clearTimeout(entrada); clearInterval(reloj); };
   }, [medianoche]);

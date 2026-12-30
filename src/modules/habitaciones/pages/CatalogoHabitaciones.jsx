@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { BsCashCoin, BsPeople, BsCalendarCheck, BsClockHistory, BsGear } from "react-icons/bs";
+import { BsCashCoin, BsPeople, BsCalendarCheck, BsClockHistory, BsGear, BsCalendarPlus } from "react-icons/bs";
 import { Spinner } from "react-bootstrap";
 import { listarTodasLasHabitaciones } from "../api/HabitacionApi";
 import { crearReservaHotel, obtenerFechasOcupadas } from "../../reservasHoteleras/api/ReservaHotelApi";
@@ -12,15 +12,15 @@ import { useAuth } from "../../../shared/context/AuthContext";
 import { datosTipo } from "../utils/tipoHabitacion";
 import { imagenHabitacion, usarImagenDeRespaldoHabitacion } from "../utils/imagenHabitacion";
 import { useRequierePerfilCompleto } from "../../../shared/hooks/useRequirePerfilCompleto";
-import LoadingSpinner from "../../../shared/components/LoadingSpinner";
-import Swal from "sweetalert2";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
+import Swal from "../../../shared/utils/alertas";
 import CampoFecha from "../../../shared/components/fechas/CampoFecha";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/Catalogo.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../styles/CatalogoHabitaciones.css";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
-import { fecha, pesos } from "../../../shared/utils/formato";
+import FichaReserva from "../../../shared/components/reservas/FichaReserva";
+import { pesos } from "../../../shared/utils/formato";
 
 
 export default function CatalogoHabitaciones() {
@@ -131,11 +131,11 @@ export default function CatalogoHabitaciones() {
         const habFechas = getFechasHab(hab.id);
 
         if (!habFechas.checkIn || !habFechas.checkOut) {
-            Swal.fire({ title: "Fechas requeridas", text: "Selecciona check-in y check-out.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Fechas requeridas", text: "Selecciona check-in y check-out.", icon: "warning" });
             return;
         }
         if (aFecha(habFechas.checkIn) >= aFecha(habFechas.checkOut)) {
-            Swal.fire({ title: "Fechas inválidas", text: "El check-out debe ser posterior al check-in.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Fechas inválidas", text: "El check-out debe ser posterior al check-in.", icon: "warning" });
             return;
         }
 
@@ -146,7 +146,6 @@ export default function CatalogoHabitaciones() {
                 title: "Fechas no disponibles",
                 text: `La habitación ${hab.numeroHabitacion} ya está reservada en parte de ese rango. Elige otras fechas.`,
                 icon: "error",
-                confirmButtonColor: "#f38d1e",
             });
             return;
         }
@@ -154,24 +153,21 @@ export default function CatalogoHabitaciones() {
         const docUsuario = verificarPerfil(user);
         if (!docUsuario) return;
 
-        const { noches, total } = calcularNochesYTotal(hab);
+        const { total } = calcularNochesYTotal(hab);
 
         const confirmacion = await Swal.fire({
             title: "¿Enviar solicitud de reserva?",
-            html: `<div class="gb-swal-detalle">
-                    <div><span>Habitación</span><strong>${escapeHtml(hab.numeroHabitacion)}</strong></div>
-                    <div><span>Check-in</span><strong>${fecha(habFechas.checkIn)} · 3:00 p. m.</strong></div>
-                    <div><span>Check-out</span><strong>${fecha(habFechas.checkOut)} · 12:00 m.</strong></div>
-                    <div><span>Noches</span><strong>${noches}</strong></div>
-                    <div><span>Total</span><strong>${pesos(total)}</strong></div>
-                </div>
-                <p class="gb-swal-nota">Quedará pendiente hasta que la administración la apruebe.</p>`,
-            icon: "question",
+            contenido: (
+                <>
+                    <FichaReserva tipo="HOTEL" lugar={`Habitación ${hab.numeroHabitacion}`} inicio={habFechas.checkIn} fin={habFechas.checkOut}
+                        total={pesos(total)} />
+                    <p className="gb-nota">Quedará <strong>pendiente</strong> hasta que la administración la apruebe.</p>
+                </>
+            ),
+            icono: BsCalendarPlus,
             showCancelButton: true,
             confirmButtonText: "Sí, enviar solicitud",
             cancelButtonText: "Revisar",
-            confirmButtonColor: "#f38d1e",
-            cancelButtonColor: "#6c757d",
         });
 
         if (!confirmacion.isConfirmed) return;
@@ -190,7 +186,6 @@ export default function CatalogoHabitaciones() {
                 title: "¡Solicitud enviada!",
                 text: `Tu reserva de la habitación ${hab.numeroHabitacion} quedó pendiente de aprobación. Te avisaremos por correo cuando sea confirmada.`,
                 icon: "success",
-                confirmButtonColor: "#f38d1e",
             });
 
             // 🆕 Refrescamos las fechas ocupadas de ESTA habitación, para que
@@ -208,13 +203,22 @@ export default function CatalogoHabitaciones() {
             // Red de seguridad: si hubo una condición de carrera (dos personas
             // reservando la misma habitación/fecha casi al mismo tiempo), el
             // backend responde 409 y el mensaje llega aquí tal cual.
-            Swal.fire({ title: "No se pudo reservar", text: err.message || "Error al crear la reserva.", icon: "error", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "No se pudo reservar", text: err.message || "Error al crear la reserva.", icon: "error" });
         } finally {
             setReservando(null);
         }
     };
 
-    if (loading) return <LoadingSpinner />;
+    if (loading) {
+        return (
+            <div className="gb-panel">
+                <div className="gb-panel-header">
+                    <div><h1 className="gb-panel-titulo">Nuestras <span>habitaciones</span></h1></div>
+                </div>
+                <EsqueletoTarjetas cantidad={6} clase="ge-grid ch-grid" />
+            </div>
+        );
+    }
 
     return (
         <div className="gb-panel">

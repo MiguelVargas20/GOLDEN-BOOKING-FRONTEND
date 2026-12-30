@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Modal, Form, Row, Col, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsPlusLg, BsPencil, BsTrash, BsCalendarEvent, BsGeoAlt, BsPeople } from "react-icons/bs";
 import {
   listarEventos, crearEvento, actualizarEvento, eliminarEvento, subirImagenEvento, eliminarImagenEvento,
@@ -10,7 +10,7 @@ import CampoFecha from "../../../shared/components/fechas/CampoFecha";
 import SelectorImagen from "../../../shared/components/SelectorImagen";
 import { fechaHora, pesos } from "../../../shared/utils/formato";
 import { aTextoFecha } from "../../../shared/utils/fechas";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -96,7 +96,7 @@ export default function GestionEventos() {
         try {
           await subirImagenEvento(guardado.id, archivo);
         } catch (err) {
-          await Swal.fire({ title: "Evento guardado sin imagen", text: err.message, icon: "warning", confirmButtonColor: "#f38d1e" });
+          await Swal.fire({ title: "Evento guardado sin imagen", text: err.message, icon: "warning" });
         }
       }
       setMostrarModal(false);
@@ -107,13 +107,13 @@ export default function GestionEventos() {
         icon: "success", timer: 1800, showConfirmButton: false,
       });
     } catch (err) {
-      Swal.fire({ title: "No se pudo guardar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo guardar", text: err.message, icon: "error" });
     } finally {
       setGuardando(false);
     }
   };
 
-  const aviso = (texto) => Swal.fire({ title: "Revisa las fechas", text: texto, icon: "warning", confirmButtonColor: "#f38d1e" });
+  const aviso = (texto) => Swal.fire({ title: "Revisa las fechas", text: texto, icon: "warning" });
 
   const quitarImagen = async () => {
     try {
@@ -121,21 +121,21 @@ export default function GestionEventos() {
       setEditando(actualizado);
       cargar();
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
   const eliminar = async (ev) => {
     const { isConfirmed } = await Swal.fire({
-      title: "¿Eliminar el evento?", html: `<strong>${escapeHtml(ev.titulo)}</strong><br>Los clientes dejarán de verlo.`,
-      icon: "warning", showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Volver", confirmButtonColor: "#e53e3e",
+      title: "¿Eliminar el evento?", contenido: <><strong>{ev.titulo}</strong><br />Los clientes dejarán de verlo.</>,
+      icono: BsTrash, showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Volver", tono: "peligro",
     });
     if (!isConfirmed) return;
     try {
       await eliminarEvento(ev.id);
       cargar();
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
@@ -158,7 +158,7 @@ export default function GestionEventos() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       {cargando ? (
-        <div className="text-center py-5"><Spinner /></div>
+        <EsqueletoTarjetas />
       ) : eventos.length === 0 ? (
         <div className="gb-tarjeta text-center py-5">
           <BsCalendarEvent size={36} className="mb-2 ev-icono-vacio" />
@@ -193,10 +193,10 @@ export default function GestionEventos() {
         </div>
       )}
 
-      <Modal show={mostrarModal} onHide={() => !guardando && setMostrarModal(false)} size="lg" centered>
+      <Modal show={mostrarModal} onHide={() => !guardando && setMostrarModal(false)} size="lg" centered scrollable>
         <Form onSubmit={guardar} className="gb-form">
           <Modal.Header closeButton={!guardando}>
-            <Modal.Title>{editando ? "Editar evento" : "Nuevo evento"}</Modal.Title>
+            <Modal.Title as="h2">{editando ? "Editar evento" : "Nuevo evento"}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Row className="g-3">
@@ -263,7 +263,7 @@ export default function GestionEventos() {
             </Row>
           </Modal.Body>
           <Modal.Footer>
-            <button type="button" className="btn-gb btn-gb-secondary" onClick={() => setMostrarModal(false)} disabled={guardando}>Cancelar</button>
+            <button type="button" className="btn-gb btn-gb-neutral" onClick={() => setMostrarModal(false)} disabled={guardando}>Cancelar</button>
             <button type="submit" className="btn-gb btn-gb-primary" disabled={guardando}>
               {guardando ? <><Spinner size="sm" className="me-2" />Guardando...</> : editando ? "Guardar cambios" : "Crear evento"}
             </button>

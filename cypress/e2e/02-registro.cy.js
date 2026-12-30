@@ -44,7 +44,7 @@ describe("Registro de clientes", () => {
       username: "laurap",
     });
     cy.dialogoDice("¡Cuenta creada!");
-    cy.confirmarDialogo("OK");
+    cy.confirmarDialogo("Entendido");
     cy.location("pathname").should("eq", ROUTES.login);
   });
 

@@ -27,7 +27,7 @@ describe("Reservas hoteleras (administrador)", () => {
     cy.intercept("PATCH", "**/api/reservas/hotel/rh1/confirmar", { body: reservaHotel({ estado: "CONFIRMADA" }) }).as("aprobar");
     cy.visitarComo("admin", ROUTES.gestionarReservasHotel);
     cy.contains("tr", "Laura Pérez").contains("button", "Aprobar").click();
-    cy.get(".swal2-popup").should("contain", "N.º 101");
+    cy.get(".swal2-popup").should("contain", "Habitación 101");
     cy.confirmarDialogo("Sí, aprobar");
     cy.wait("@aprobar");
     cy.dialogoDice("Reserva aprobada");

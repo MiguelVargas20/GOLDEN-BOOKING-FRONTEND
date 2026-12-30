@@ -27,7 +27,7 @@ Cypress.Commands.add("simularApiBase", (rol = "cliente") => {
 
 /**
  * Entra directo a una ruta con la sesión ya iniciada (sin pasar por el login).
- * @param {"admin"|"cliente"} rol
+ * @param {"admin"|"recepcion"|"cliente"} rol
  * @param {string} ruta
  */
 Cypress.Commands.add("visitarComo", (rol, ruta) => {

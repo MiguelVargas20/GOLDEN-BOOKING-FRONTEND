@@ -14,11 +14,11 @@
 
 .so-sugerido {
   display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 999px;
-  background: var(--gb-status-warning-bg); color: var(--gb-status-warning-text); font-size: 0.72rem; font-weight: 700;
+  background: var(--gb-status-warning-bg); color: var(--gb-status-warning-text); font-size: 0.8rem; font-weight: 700;
 }
-.so-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--gb-border); color: var(--gb-text-muted); }
+.so-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--gb-border); color: var(--gb-text-muted); }
 .so-badge-ocasional { background: rgba(49, 130, 206, 0.12); border-color: rgba(49, 130, 206, 0.4); color: #2b6cb0; }
-.so-badge-miembro { background: var(--gb-icon-bg); border-color: var(--gb-primary); color: var(--gb-primary); }
+.so-badge-miembro { background: var(--gb-icon-bg); border-color: var(--gb-primary); color: var(--gb-primary-text); }
 [data-bs-theme="dark"] .so-badge-ocasional { color: #90cdf4; }
 
 /* Tarjeta "Mi membresía" (perfil del cliente) */

@@ -115,7 +115,7 @@
 
 /* ── Texto ── */
 .pc-texto { max-width: 420px; }
-.pc-texto h2 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
+.pc-texto h2 { color: inherit; font-family: var(--font-titulos); font-weight: 400; margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
 .pc-texto p { margin: 0; font-size: 0.95rem; }
 
 /* ── Casita ── */

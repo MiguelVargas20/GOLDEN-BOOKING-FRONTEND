@@ -1,87 +1,97 @@
 /* ===========================================
-   THEME.CSS — Variables globales de color
-   Se adaptan automáticamente según data-bs-theme
+   THEME.CSS — Variables globales de diseño
+   Se adaptan automáticamente según data-bs-theme.
+   Neutros cálidos (piedra) para que combinen con el dorado del logo.
    =========================================== */
 
 :root {
+    /* Fondo de la página */
+    --bs-body-bg: #fcfaf7;
+    --bs-body-color: #44403c;
+
     /* Texto */
-    --gb-text-primary: #4a5568;
-    --gb-text-muted: #718096;
+    --gb-text-primary: #44403c;
+    --gb-text-muted: #706962;
 
     /* Bordes */
-    --gb-border: #e2e8f0;
-    --gb-border-danger: #fed7d7;
+    --gb-border: #e8e2d9;
+    --gb-border-danger: #f6cfcb;
 
     /* Superficies (fondos de tarjetas, dropdowns, etc.) */
     --gb-surface: #ffffff;
-    --gb-surface-hover: #f7fafc;
-
-    /* Bloque de usuario (perfil en navbar) */
-    --gb-user-bg: #fef9f0;
-    --gb-user-border: #fae5d3;
+    --gb-surface-hover: #f8f4ee;
 
     /* Items de dropdown / listas */
-    --gb-item-hover: #fef9f0;
-    --gb-icon-bg: #fff4e6;
-    --gb-item-title: #333333;
-    --gb-item-text: #777777;
+    --gb-item-hover: #fdf3e4;
+    --gb-icon-bg: #fff2df;
+    --gb-item-title: #1f1b17;
+    --gb-item-text: #706962;
 
     /* Marca / acciones (sistema de botones compartido) */
     --gb-primary: #f38d1e;
-    --gb-primary-hover: #e07b0f;
-    --gb-danger: #e53e3e;
-    --gb-danger-hover: #c53030;
-    --gb-neutral: #1a1a2e;
-    --gb-neutral-hover: #14213d;
+    --gb-primary-hover: #dd7a0f;
+    --gb-primary-titulo: #dd7308; /* naranja para títulos grandes */
+    --gb-primary-text: #ad4f06;   /* naranja para texto pequeño: se lee sobre blanco */
+    --gb-foco: rgba(243, 141, 30, 0.22);
+    --gb-danger: #d64136;
+    --gb-danger-hover: #b8332a;
 
     /* Estados (disponible / ocupada / mantenimiento, etc.) */
     --gb-status-success-bg: #e6f4ea;
-    --gb-status-success-text: #2e7d32;
-    --gb-status-danger-bg: #fce8e6;
-    --gb-status-danger-text: #c62828;
-    --gb-status-warning-bg: #fff3e0;
-    --gb-status-warning-text: #e65100;
+    --gb-status-success-text: #256b2a;
+    --gb-status-danger-bg: #fdeae8;
+    --gb-status-danger-text: #b3261e;
+    --gb-status-warning-bg: #fff0d9;
+    --gb-status-warning-text: #a84a00;
+
+    /* Forma y profundidad: las mismas en todas las pantallas */
+    --gb-radio: 16px;
+    --gb-radio-control: 10px;
+    --gb-sombra: 0 1px 2px rgba(60, 42, 18, 0.05), 0 6px 18px rgba(60, 42, 18, 0.05);
+    --gb-sombra-alta: 0 4px 10px rgba(60, 42, 18, 0.07), 0 16px 34px rgba(60, 42, 18, 0.12);
+
+    /* Movimiento: una sola curva para toda la app */
+    --gb-curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Alto de la barra de navegación fija */
+    --gb-alto-barra: 72px;
 }
 
 [data-bs-theme='dark'] {
-    --gb-text-primary: #e2e8f0;
-    --gb-text-muted: #a0aec0;
+    --bs-body-bg: #141210;
+    --bs-body-color: #e3ded8;
 
-    --gb-border: #4a5568;
-    --gb-border-danger: #742a2a;
+    --gb-text-primary: #e3ded8;
+    --gb-text-muted: #aaa197;
 
-    --gb-surface: #1a202c;
-    --gb-surface-hover: #2d3748;
+    --gb-border: #38322c;
+    --gb-border-danger: #6b2f2a;
 
-    --gb-user-bg: #2d2415;
-    --gb-user-border: #4a3a1f;
+    --gb-surface: #1e1b18;
+    --gb-surface-hover: #2a2622;
 
-    --gb-item-hover: #2d3748;
-    --gb-icon-bg: #3a2e1a;
-    --gb-item-title: #f7fafc;
-    --gb-item-text: #a0aec0;
+    --gb-item-hover: #2f281f;
+    --gb-icon-bg: #3a2c18;
+    --gb-item-title: #f8f5f1;
+    --gb-item-text: #aaa197;
 
     --gb-primary: #f38d1e;
-    --gb-primary-hover: #e07b0f;
-    --gb-danger: #ef5350;
-    --gb-danger-hover: #e53e3e;
-    --gb-neutral: #2d3748;
-    --gb-neutral-hover: #4a5568;
+    --gb-primary-hover: #dd7a0f;
+    --gb-primary-titulo: #f79a34;
+    --gb-primary-text: #fbad55;
+    --gb-foco: rgba(243, 141, 30, 0.32);
+    --gb-danger: #f0685c;
+    --gb-danger-hover: #d64136;
 
     /* Estados — mismo rol semántico (verde/rojo/naranja) pero con
        fondos oscuros y texto claro para que se lean sobre --gb-surface */
     --gb-status-success-bg: #1b3a24;
-    --gb-status-success-text: #6fcf7d;
-    --gb-status-danger-bg: #3a1f1f;
-    --gb-status-danger-text: #ff8a80;
-    --gb-status-warning-bg: #3a2e1a;
-    --gb-status-warning-text: #ffb74d;
-}
-/* ===== Transición suave entre temas ===== */
-body,
-.navbar,
-.card,
-[class*="wrapper"],
-[class*="Navbar"] {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    --gb-status-success-text: #7ad488;
+    --gb-status-danger-bg: #43211e;
+    --gb-status-danger-text: #ff9b91;
+    --gb-status-warning-bg: #3f2c14;
+    --gb-status-warning-text: #ffbd63;
+
+    --gb-sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.22);
+    --gb-sombra-alta: 0 4px 10px rgba(0, 0, 0, 0.35), 0 16px 34px rgba(0, 0, 0, 0.4);
 }

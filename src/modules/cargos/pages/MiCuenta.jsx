@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Spinner } from "react-bootstrap";
 import { BsReceipt } from "react-icons/bs";
 import { obtenerMiCuenta } from "../api/CargoApi";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import { CATEGORIAS_CARGO } from "../utils";
 import { fechaHora, pesos } from "../../../shared/utils/formato";
 import "../../../shared/styles/PanelAdmin.css";
@@ -15,7 +15,7 @@ export default function MiCuenta() {
   useEffect(() => { obtenerMiCuenta().then(setCuenta).catch((e) => setError(e.message)); }, []);
 
   if (error) return <div className="gb-panel"><div className="alert alert-danger">{error}</div></div>;
-  if (!cuenta) return <div className="gb-panel text-center py-5"><Spinner style={{ color: "var(--gb-primary)" }} /></div>;
+  if (!cuenta) return <EsqueletoPanel titulo={<>Mi <span>cuenta</span></>} />;
 
   // Agrupados por lo que se cargó (cada reserva o la cuenta de socio)
   const grupos = Object.values(cuenta.cargos.reduce((acc, c) => {

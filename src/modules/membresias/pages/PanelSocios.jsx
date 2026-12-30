@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Form, Row, Col, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsAward, BsLightningCharge, BsSearch, BsGear } from "react-icons/bs";
 import { obtenerConfigMembresia, guardarConfigMembresia, listarSocios, asignarMembresia } from "../api/MembresiaApi";
 import { NOMBRE_MEMBRESIA } from "../hooks/useMiMembresia";
 import { fecha } from "../../../shared/utils/formato";
+import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -58,7 +59,7 @@ export default function PanelSocios() {
       await cargarSocios();
       Swal.fire({ title: "Configuración guardada", icon: "success", timer: 1500, showConfirmButton: false });
     } catch (err) {
-      Swal.fire({ title: "No se pudo guardar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo guardar", text: err.message, icon: "error" });
     } finally {
       setGuardando(false);
     }
@@ -69,7 +70,7 @@ export default function PanelSocios() {
     const { isConfirmed } = await Swal.fire({
       title: tipo === "NINGUNA" ? "¿Quitar la membresía?" : `¿Hacer ${NOMBRE_MEMBRESIA[tipo]}?`,
       text: `${socio.nombre} · ${socio.reservas} reservas`,
-      icon: "question", showCancelButton: true, confirmButtonText: "Sí, cambiar", cancelButtonText: "Volver", confirmButtonColor: "#f38d1e",
+      icon: "question", showCancelButton: true, confirmButtonText: "Sí, cambiar", cancelButtonText: "Volver",
     });
     if (!isConfirmed) return;
     try {
@@ -77,7 +78,7 @@ export default function PanelSocios() {
       await cargarSocios();
       Swal.fire({ title: "Membresía actualizada", text: "Se le avisó al cliente por la campana.", icon: "success", timer: 1600, showConfirmButton: false });
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
@@ -89,7 +90,7 @@ export default function PanelSocios() {
   });
   const conteo = (f) => (f === "TODOS" ? socios.length : f === "SUGERIDOS" ? socios.filter((s) => s.sugerido).length : socios.filter((s) => s.membresia === f).length);
 
-  if (cargando) return <div className="gb-panel text-center py-5"><Spinner /></div>;
+  if (cargando) return <EsqueletoPanel titulo={<>Miembros y <span>socios</span></>} />;
 
   return (
     <div className="gb-panel">

@@ -7,8 +7,8 @@ import { useAuth } from "../../../shared/context/AuthContext";
  * Para el admin (reserva en recepción) no aplica: devuelve null.
  */
 export function useMiMembresia() {
-  const { isAdmin, isAuthenticated } = useAuth();
-  const esCliente = isAuthenticated() && !isAdmin();
+  const { esPersonal, isAuthenticated } = useAuth();
+  const esCliente = isAuthenticated() && !esPersonal();
   const [membresia, setMembresia] = useState(null);
 
   useEffect(() => {

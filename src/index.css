@@ -1,69 +1,47 @@
-@import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
-
+/* Las fuentes (Bungee y Poppins) se cargan en index.html */
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  --font-titulos:"Bungee", sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --font-titulos: "Bungee", "Poppins", sans-serif;
+  --font-texto: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-font-family: var(--font-texto);
 
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* La barra queda fija arriba: que no tape a donde se salta */
+  scroll-padding-top: calc(var(--gb-alto-barra) + 16px);
 }
 
-h1,h2,h3,h4,h5,h6 {
-  font-family: var(--font-titulos);
-  font-weight: 700;
-  
+[data-bs-theme="dark"] {
+  color-scheme: dark;
 }
 
-body,
-p, span, label, small, li, td, th, a,
-button, input, select, textarea,
-.nav-link, .dropdown-item {
-    font-family: 'Poppins', sans-serif !important; 
-}
+/* Bungee solo en el título de cada pantalla; el resto en Poppins para que
+   se lea bien en tamaños pequeños. */
+h1, .fuente-titulo { font-family: var(--font-titulos); font-weight: 400; }
+h2, h3, h4, h5, h6 { font-family: var(--font-texto); font-weight: 700; color: var(--gb-item-title); }
+
+button, input, select, textarea { font-family: inherit; }
+
 body {
   margin: 0;
-  padding: 0;
-  box-sizing: border-box;
   overflow-x: hidden;
+  font-family: var(--font-texto);
   background-color: var(--bs-body-bg);
   color: var(--bs-body-color);
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* Foco visible con teclado, igual en toda la app */
+:focus-visible {
+  outline: 2px solid var(--gb-primary-titulo);
+  outline-offset: 2px;
 }
 
-/* Colores personalizados que se adaptan */
-[data-bs-theme="dark"] {
-    --bs-body-bg: #121212;
-     /* Un negro menos puro, más elegante */
-    --bs-body-color: #e0e0e0;
-}
-
-/* Para que tus cards de "Reservas Espacios" se vean bien */
+/* Tarjetas de Bootstrap con los mismos colores que las propias */
 [data-bs-theme="dark"] .card {
-    background-color: #1e1e1e;
-    border-color: #333;
-    color: white;
-}
-
-/* Mantener el naranja brillante en modo oscuro */
-[data-bs-theme="dark"] .btn-primary {
-    background-color: #ff8c00; 
-    border-color: #ff8c00;
+  background-color: var(--gb-surface);
+  border-color: var(--gb-border);
+  color: var(--gb-text-primary);
 }

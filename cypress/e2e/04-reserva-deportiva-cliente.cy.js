@@ -64,7 +64,7 @@ describe("Reserva deportiva (cliente)", () => {
       espacioId: "e1", docUsuario: "52123456", implAlquilados: "Raquetas", rqrEntrenador: false,
     });
     cy.dialogoDice("¡Solicitud enviada!");
-    cy.confirmarDialogo("OK");
+    cy.confirmarDialogo("Entendido");
 
     cy.location("pathname").should("eq", ROUTES.misReservasDeporte);
     cy.wait("@mias");

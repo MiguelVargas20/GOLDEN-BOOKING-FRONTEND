@@ -2,19 +2,18 @@ import { useState } from "react";
 import { Row, Col, Form, Spinner } from "react-bootstrap";
 import { BsInbox, BsChatDots, BsGeoAlt, BsEnvelope, BsTelephone } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { enviarMensaje } from "../api/ContactoApi";
 import { useAuth } from "../../../shared/context/AuthContext";
 import '../../../shared/styles/PanelAdmin.css';
 import '../../../shared/styles/BotonesCompartidos.css';
 import '../styles/Contactos.css';
-import mapaimg from '../../../assets/mapa-img.png';
+import { CLUB, MAPA_EMBEBIDO, MAPA_ENLACE, TELEFONO_ENLACE } from "../../../shared/utils/contactoClub";
 
 export default function Contactos() {
-    const { user, isAdmin } = useAuth();
+    const { user, esPersonal } = useAuth();
     const navigate = useNavigate();
 
-    const esAdmin = isAdmin();
 
     const [formData, setFormData] = useState({
         nombre: user?.nombreCompleto || "",
@@ -31,23 +30,23 @@ export default function Contactos() {
         e.preventDefault();
 
         if (!formData.nombre.trim() || !formData.correo.trim() || !formData.contenido.trim()) {
-            Swal.fire({ title: "Campos requeridos", text: "Completa nombre, correo y mensaje.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Campos requeridos", text: "Completa nombre, correo y mensaje.", icon: "warning" });
             return;
         }
         const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.correo);
         if (!correoValido) {
-            Swal.fire({ title: "Correo inválido", text: "Ingresa un correo electrónico válido.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Correo inválido", text: "Ingresa un correo electrónico válido.", icon: "warning" });
             return;
         }
         if (formData.contenido.trim().length < 5) {
-            Swal.fire({ title: "Mensaje muy corto", text: "Cuéntanos un poco más en tu mensaje.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Mensaje muy corto", text: "Cuéntanos un poco más en tu mensaje.", icon: "warning" });
             return;
         }
 
         setEnviando(true);
         try {
             await enviarMensaje(formData);
-            await Swal.fire({
+            Swal.fire({
                 title: "¡Mensaje enviado!",
                 text: "Gracias por escribirnos, te responderemos pronto.",
                 icon: "success",
@@ -56,7 +55,7 @@ export default function Contactos() {
             });
             setFormData({ nombre: user?.nombreCompleto || "", correo: user?.email || "", contenido: "" });
         } catch (err) {
-            Swal.fire({ title: "Error", text: err.message || "No se pudo enviar el mensaje.", icon: "error", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Error", text: err.message || "No se pudo enviar el mensaje.", icon: "error" });
         } finally {
             setEnviando(false);
         }
@@ -66,11 +65,11 @@ export default function Contactos() {
         <div className="gb-panel">
             <div className="gb-panel-header">
                 <div>
-                    <h1 className="gb-panel-titulo">Contác<span>tanos</span></h1>
+                    <h1 className="gb-panel-titulo">Contáctanos</h1>
                     <p className="gb-panel-subtitulo">¿Dudas sobre una reserva o algo que mejorar? Escríbenos y te respondemos por correo.</p>
                 </div>
                 <div className="gb-panel-acciones">
-                    {esAdmin ? (
+                    {esPersonal() ? (
                         <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/mensajes")}>
                             <BsInbox /> Bandeja de mensajes
                         </button>
@@ -117,11 +116,12 @@ export default function Contactos() {
                 <Col lg={5}>
                     <div className="gb-tarjeta ct-info">
                         <h2 className="gb-seccion-titulo">Dónde encontrarnos</h2>
-                        <img src={mapaimg} alt="Mapa de la ubicación del club" className="ct-mapa" />
+                        <iframe src={MAPA_EMBEBIDO} title="Mapa de Bogotá, Colombia" className="ct-mapa" loading="lazy" />
+                        <a href={MAPA_ENLACE} target="_blank" rel="noreferrer" className="ct-mapa-enlace">Ver mapa más grande</a>
                         <ul className="ge-datos ct-datos">
-                            <li><BsGeoAlt /> Club Valle Dorado</li>
-                            <li><BsEnvelope /> contacto@valledorado.com</li>
-                            <li><BsTelephone /> +502 5555-5555</li>
+                            <li><BsGeoAlt /> {CLUB.nombre} · {CLUB.ciudad}</li>
+                            <li><BsEnvelope /> <a href={`mailto:${CLUB.correo}`}>{CLUB.correo}</a></li>
+                            <li><BsTelephone /> <a href={TELEFONO_ENLACE}>{CLUB.telefono}</a></li>
                         </ul>
                     </div>
                 </Col>

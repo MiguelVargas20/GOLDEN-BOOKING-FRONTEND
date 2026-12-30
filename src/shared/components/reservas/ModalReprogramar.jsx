@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Modal, Row, Col, Form, Spinner } from "react-bootstrap";
+import { Row, Col, Form, Spinner } from "react-bootstrap";
 import { listarEspacios } from "../../../modules/reservasDeportivas/api/EspacioDeportivoApi";
 import { useReservasDeporte } from "../../../modules/reservasDeportivas/hooks/useReservasDeporte";
+import Ventana from "../Ventana";
 import CampoFecha from "../fechas/CampoFecha";
 import SelectorHorario from "../fechas/SelectorHorario";
 import { aFecha, aTextoFecha, nochesEntre } from "../../utils/fechas";
@@ -68,8 +69,7 @@ export default function ModalReprogramar({ reserva, onCerrar, onGuardar }) {
     ? (espacio?.tarifaHora && hora ? Math.round((duracion / 60) * espacio.tarifaHora * factor) : null)
     : (reserva.precioNoche && noches > 0 ? Math.round(noches * reserva.precioNoche * factor) : null);
 
-  const guardar = async (e) => {
-    e.preventDefault();
+  const guardar = async (cerrar) => {
     setError(null);
     let inicio;
     let fin;
@@ -86,6 +86,7 @@ export default function ModalReprogramar({ reserva, onCerrar, onGuardar }) {
     setGuardando(true);
     try {
       await onGuardar(inicio, fin);
+      cerrar();
     } catch (err) {
       setError(err.message || "No se pudo reprogramar la reserva.");
     } finally {
@@ -94,50 +95,45 @@ export default function ModalReprogramar({ reserva, onCerrar, onGuardar }) {
   };
 
   return (
-    <Modal show onHide={onCerrar} centered size={esDeporte ? "lg" : undefined}>
-      <Form onSubmit={guardar} className="gb-form">
-        <Modal.Header closeButton>
-          <Modal.Title>Cambiar fecha</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p className="gb-ayuda mb-3">
-            {reserva.lugar}. Si la reserva ya estaba aprobada, el nuevo horario debe aprobarlo la administración.
-          </p>
-          {error && <div className="alert alert-danger py-2">{error}</div>}
-          {esDeporte ? (
-            <div className="d-grid gap-3">
-              <div>
-                <Form.Label htmlFor="rp-dia">Día</Form.Label>
-                <CampoFecha id="rp-dia" valor={dia} min={HOY} onCambio={(d) => { setDia(d); setHora(""); }} />
-              </div>
-              <SelectorHorario espacio={espacio} dia={dia} ocupados={ocupados} hora={hora} duracion={duracion}
-                onCambio={({ hora: h, duracion: d }) => { setHora(h); setDuracion(d); }} />
-            </div>
-          ) : (
-            <Row className="g-3">
-              <Col xs={6}>
-                <Form.Label htmlFor="rp-checkin">Check-in</Form.Label>
-                <CampoFecha id="rp-checkin" valor={checkIn} min={HOY}
-                  onCambio={(d) => { setCheckIn(d); if (d && checkOut && checkOut <= d) setCheckOut(""); }} />
-              </Col>
-              <Col xs={6}>
-                <Form.Label htmlFor="rp-checkout">Check-out</Form.Label>
-                <CampoFecha id="rp-checkout" valor={checkOut} min={checkIn ? diaSiguiente(checkIn) : HOY} onCambio={setCheckOut} />
-              </Col>
-            </Row>
-          )}
-          <div className="rp-total mt-3">
-            <span>{esDeporte ? "Nuevo total estimado" : noches > 0 ? `${noches} ${noches === 1 ? "noche" : "noches"}` : "Total"}</span>
+    <Ventana titulo="Cambiar fecha" onCerrar={onCerrar} onEnviar={guardar} ocupada={guardando} ancha={esDeporte}
+      pie={(cerrar) => (
+        <>
+          <div className="rp-total">
+            <span>{esDeporte ? "Nuevo total" : noches > 0 ? `${noches} ${noches === 1 ? "noche" : "noches"}` : "Total"}</span>
             <strong>{total !== null ? pesos(total) : "—"}</strong>
           </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <button type="button" className="btn-gb btn-gb-secondary" onClick={onCerrar} disabled={guardando}>Volver</button>
+          <button type="button" className="btn-gb btn-gb-neutral" onClick={cerrar} disabled={guardando}>Volver</button>
           <button type="submit" className="btn-gb btn-gb-primary" disabled={guardando}>
             {guardando ? <><Spinner size="sm" /> Guardando…</> : "Guardar nueva fecha"}
           </button>
-        </Modal.Footer>
-      </Form>
-    </Modal>
+        </>
+      )}>
+      <p className="gb-ayuda mb-3">
+        <strong>{reserva.lugar}</strong>. Si ya estaba aprobada, la administración debe aprobar el nuevo horario.
+      </p>
+      {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+      {esDeporte ? (
+        <div className="d-grid gap-3">
+          <div>
+            <Form.Label htmlFor="rp-dia">Día</Form.Label>
+            <CampoFecha id="rp-dia" valor={dia} min={HOY} onCambio={(d) => { setDia(d); setHora(""); }} />
+          </div>
+          <SelectorHorario espacio={espacio} dia={dia} ocupados={ocupados} hora={hora} duracion={duracion}
+            onCambio={({ hora: h, duracion: d }) => { setHora(h); setDuracion(d); }} />
+        </div>
+      ) : (
+        <Row className="g-3">
+          <Col xs={6}>
+            <Form.Label htmlFor="rp-checkin">Check-in</Form.Label>
+            <CampoFecha id="rp-checkin" valor={checkIn} min={HOY}
+              onCambio={(d) => { setCheckIn(d); if (d && checkOut && checkOut <= d) setCheckOut(""); }} />
+          </Col>
+          <Col xs={6}>
+            <Form.Label htmlFor="rp-checkout">Check-out</Form.Label>
+            <CampoFecha id="rp-checkout" valor={checkOut} min={checkIn ? diaSiguiente(checkIn) : HOY} onCambio={setCheckOut} />
+          </Col>
+        </Row>
+      )}
+    </Ventana>
   );
 }

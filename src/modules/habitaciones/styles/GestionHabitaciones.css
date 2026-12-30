@@ -8,4 +8,4 @@
   border: 1px solid var(--gb-border);
   flex-shrink: 0;
 }
-.gh-resaltado { color: var(--gb-primary); }
+.gh-resaltado { color: var(--gb-primary-text); }

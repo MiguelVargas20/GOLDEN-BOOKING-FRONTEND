@@ -24,7 +24,7 @@
 .gb-selector-imagen-vacio svg { font-size: 1.8rem; }
 
 .gb-selector-imagen-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.gb-selector-imagen-ayuda { color: var(--gb-text-muted, #718096); font-size: 0.75rem; }
+.gb-selector-imagen-ayuda { color: var(--gb-text-muted, #718096); font-size: 0.8rem; }
 .gb-selector-imagen-error {
   font-size: 0.82rem;
   color: var(--gb-status-danger-text, #c62828);

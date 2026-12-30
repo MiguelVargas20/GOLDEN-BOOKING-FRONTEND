@@ -6,7 +6,8 @@ import { obtenerDashboard } from "../api/DashboardApi";
 import { confirmarReservaDeporte, cancelarReservaDeporte } from "../../reservasDeportivas/api/ReservaDeporteApi";
 import { confirmarReservaHotel, cancelarReservaHotel } from "../../reservasHoteleras/api/ReservaHotelApi";
 import { aprobarReserva, cancelarReserva } from "../../../shared/components/reservas/dialogosReserva";
-import { fechaHora, fecha, hora, pesos } from "../../../shared/utils/formato";
+import { hora, pesos } from "../../../shared/utils/formato";
+import { useAuth } from "../../../shared/context/AuthContext";
 import { useCuentaAnimada } from "../hooks/useCuentaAnimada";
 import { diaLargo, pesosCompactos } from "../utils/fechas";
 import TarjetaKpi from "../components/TarjetaKpi";
@@ -27,12 +28,13 @@ const INTERVALO_REFRESCO_MS = 60000;
 const variacion = (actual, anterior) => (anterior > 0 ? ((actual - anterior) / anterior) * 100 : null);
 
 /**
- * Panel de control del administrador: lo que pasa hoy (agenda, check-ins,
+ * Panel de control del personal (admin y recepción): lo que pasa hoy (agenda, check-ins,
  * ocupación), lo que espera aprobación y cómo vienen las reservas. Se
  * actualiza solo cada minuto; mientras recarga se sigue viendo lo anterior.
  */
 export default function DashboardAdmin() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [dias, setDias] = useState(14);
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
@@ -71,24 +73,22 @@ export default function DashboardAdmin() {
   }, [cargar]);
 
   // ── Acciones sobre pendientes ─────────────────────────────
-  const detalles = (p) => ({
-    Cliente: p.cliente,
-    [p.tipo === "DEPORTE" ? "Espacio" : "Habitación"]: p.lugar,
-    Fecha: p.tipo === "DEPORTE" ? `${fechaHora(p.inicio)} – ${hora(p.fin)}` : `${fecha(p.inicio)} → ${fecha(p.fin)}`,
-    ...(p.total != null ? { Total: pesos(p.total) } : {}),
+  const ficha = (p) => ({
+    tipo: p.tipo, lugar: p.lugar, inicio: p.inicio, fin: p.fin,
+    filas: { Cliente: p.cliente }, total: p.total != null ? pesos(p.total) : null,
   });
 
   const aprobar = async (p) => {
     setProcesando(p.idReserva);
     // al aprobar/cancelar, el evento "reservas cambiaron" recarga el panel
-    await aprobarReserva(detalles(p), () =>
+    await aprobarReserva(ficha(p), () =>
       p.tipo === "DEPORTE" ? confirmarReservaDeporte(p.idReserva) : confirmarReservaHotel(p.idReserva));
     setProcesando(null);
   };
 
   const cancelar = async (p) => {
     setProcesando(p.idReserva);
-    await cancelarReserva(detalles(p), (motivo) =>
+    await cancelarReserva(ficha(p), (motivo) =>
       p.tipo === "DEPORTE" ? cancelarReservaDeporte(p.idReserva, motivo) : cancelarReservaHotel(p.idReserva, motivo), true);
     setProcesando(null);
   };
@@ -124,9 +124,11 @@ export default function DashboardAdmin() {
           <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/calendario")}>
             <BsCalendar3Week /> Calendario
           </button>
-          <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/reportes")}>
-            <BsFileEarmarkBarGraph /> Reportes
-          </button>
+          {isAdmin() && (
+            <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/reportes")}>
+              <BsFileEarmarkBarGraph /> Reportes
+            </button>
+          )}
           <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/recepcion/nueva-reserva?tipo=deporte")}>
             <BsPersonPlus /> Reservar para un cliente
           </button>
@@ -153,13 +155,14 @@ export default function DashboardAdmin() {
           variante="db-kpi-checkin" onClick={() => navigate("/reservas-hoteleras/gestionar")} />
         <TarjetaKpi indice={3} icono={<BsBoxArrowRight />} titulo="Check-outs hoy" valor={ind.checkOutsHoy}
           variante="db-kpi-checkout" onClick={() => navigate("/reservas-hoteleras/gestionar")} />
-        <TarjetaKpi indice={4} icono={<BsCashCoin />} titulo="Ingresos del mes" valor={ind.ingresosMes}
+        {/* Recepción no recibe los ingresos (el backend los manda nulos) */}
+        {ind.ingresosMes != null && <TarjetaKpi indice={4} icono={<BsCashCoin />} titulo="Ingresos del mes" valor={ind.ingresosMes}
           formato={pesosCompactos} variante="db-kpi-ingresos"
           pie={delta == null ? "Sin datos del mes anterior" : (
             <span className={delta >= 0 ? "db-sube" : "db-baja"}>
               {delta >= 0 ? <BsArrowUpRight /> : <BsArrowDownRight />} {Math.abs(delta).toFixed(0)}% vs mes anterior
             </span>
-          )} />
+          )} />}
         <TarjetaKpi indice={5} icono={<BsEnvelope />} titulo="Mensajes sin leer" valor={ind.mensajesNoLeidos}
           variante="db-kpi-mensajes" onClick={() => navigate("/mensajes")} />
       </section>

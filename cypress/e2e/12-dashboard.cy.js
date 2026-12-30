@@ -36,7 +36,7 @@ describe("Panel de control (administrador)", () => {
   it("el cliente ve la portada con los servicios, no el panel", () => {
     cy.simularApiBase("cliente");
     cy.visitarComo("cliente", ROUTES.home);
-    cy.contains("RESERVAS ESPACIOS").should("be.visible");
+    cy.contains("Espacios para reservar").should("be.visible");
     cy.contains("Panel de control").should("not.exist");
   });
 });

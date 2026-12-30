@@ -10,15 +10,15 @@ const INTERVALO_POLLING_MS = 30000; // Revisa cada 30s si hay mensajes nuevos
  * innecesarias — y evita un 403 silencioso — para usuarios normales).
  */
 export function useMensajesNoLeidos() {
-  const { isAdmin, isAuthenticated } = useAuth();
+  const { esPersonal, isAuthenticated } = useAuth();
   // Se depende de un booleano y no de las funciones del contexto: esas se
   // recrean en cada render, y antes eso reiniciaba el efecto (y hacía una
   // consulta nueva) en CADA render en vez de cada 30 segundos.
-  const esAdmin = isAuthenticated() && isAdmin();
+  const esDelClub = isAuthenticated() && esPersonal();
   const [noLeidos, setNoLeidos] = useState(0);
 
   useEffect(() => {
-    if (!esAdmin) return undefined;
+    if (!esDelClub) return undefined;
     let activo = true;
 
     const consultar = async () => {
@@ -33,7 +33,7 @@ export function useMensajesNoLeidos() {
     consultar();
     const intervalo = setInterval(consultar, INTERVALO_POLLING_MS);
     return () => { activo = false; clearInterval(intervalo); };
-  }, [esAdmin]);
+  }, [esDelClub]);
 
-  return esAdmin ? noLeidos : 0;
+  return esDelClub ? noLeidos : 0;
 }

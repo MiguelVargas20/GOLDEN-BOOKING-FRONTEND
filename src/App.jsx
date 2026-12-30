@@ -1,91 +1,110 @@
 // 1. LIBRERÍAS Y ESTILOS GLOBALES
-import { BrowserRouter, Route, Routes, Navigate, useParams } from 'react-router-dom';
+import { Suspense, useEffect } from 'react';
+import { BrowserRouter, createRoutesFromElements, Route, Navigate, useParams, useRoutes } from 'react-router-dom';
 
 // 2. CONTEXTOS Y COMPONENTES DE CONTROL
 import { ThemeProvider } from './shared/context/ThemeContext';
 import Layout from './shared/layout/Layout.jsx';
 import RutaProtegida from './shared/components/RutaProteccion.jsx';
+import CambioDeRuta from './shared/layout/CambioDeRuta.jsx';
+import LoadingSpinner from './shared/components/LoadingSpinner.jsx';
+import { useAuth } from './shared/context/AuthContext.jsx';
+import { useRutaVisible } from './shared/layout/useRutaVisible.js';
+import { perezosa, precargar } from './shared/utils/perezosa.js';
+import { cargarAlertas } from "./shared/utils/alertas";
 
 // 3. VISTAS / PÁGINAS DEL SISTEMA
+// Se descargan aparte: la primera carga trae solo el login y lo común. Las demás
+// se van bajando cuando el navegador está libre (ver PRECARGA) o al abrirlas.
 
 // Módulo: Autenticación (Públicas)
 import Login from './modules/auth/pages/Login.jsx';
-import Register from './modules/auth/pages/Register.jsx';
-import Forgot from './modules/auth/pages/Forgot.jsx';
+const Register = perezosa(() => import('./modules/auth/pages/Register.jsx'));
+const Forgot = perezosa(() => import('./modules/auth/pages/Forgot.jsx'));
 
 // Módulo: General / Dashboard (Privadas)
-import Inicio from './modules/home/pages/Inicio.jsx';
-import Contactos from './modules/mensajes/pages/Contactos.jsx';
+const Inicio = perezosa(() => import('./modules/home/pages/Inicio.jsx'));
+const Contactos = perezosa(() => import('./modules/mensajes/pages/Contactos.jsx'));
 
 // Módulo: Reservas Deportivas (Clientes / Admin)
-import ReservasD from './modules/reservasDeportivas/pages/ReservasD.jsx';
-import ReservasDCatalogo from './modules/reservasDeportivas/pages/ReservasDCatalogo.jsx';
-import ReservarEspacioD from './modules/reservasDeportivas/pages/ReservarEspacioD.jsx';
-import ReservasDSolicitadas from './modules/reservasDeportivas/pages/ReservasDSolicitadas.jsx';
-import GestionarReservas from './modules/reservasDeportivas/pages/GestionarReservas.jsx';
-import GestionEspacios from './modules/reservasDeportivas/pages/GestionEspacios.jsx';
+const ReservasD = perezosa(() => import('./modules/reservasDeportivas/pages/ReservasD.jsx'));
+const ReservasDCatalogo = perezosa(() => import('./modules/reservasDeportivas/pages/ReservasDCatalogo.jsx'));
+const ReservarEspacioD = perezosa(() => import('./modules/reservasDeportivas/pages/ReservarEspacioD.jsx'));
+const ReservasDSolicitadas = perezosa(() => import('./modules/reservasDeportivas/pages/ReservasDSolicitadas.jsx'));
+const GestionarReservas = perezosa(() => import('./modules/reservasDeportivas/pages/GestionarReservas.jsx'));
+const GestionEspacios = perezosa(() => import('./modules/reservasDeportivas/pages/GestionEspacios.jsx'));
 
 // Módulo: Habitaciones (catálogo y detalle para todos; gestión, creación y tipos para ADMIN)
-import CatalogoHabitaciones from './modules/habitaciones/pages/CatalogoHabitaciones.jsx';
-import DetalleHabitacion from './modules/habitaciones/pages/DetalleHabitacion.jsx';
-import GestionHabitaciones from './modules/habitaciones/pages/GestionHabitaciones.jsx';
-import CrearHabitacion from './modules/habitaciones/pages/CrearHabitacion.jsx';
-import TiposHabitacion from './modules/habitaciones/pages/TiposHabitacion.jsx';
+const CatalogoHabitaciones = perezosa(() => import('./modules/habitaciones/pages/CatalogoHabitaciones.jsx'));
+const DetalleHabitacion = perezosa(() => import('./modules/habitaciones/pages/DetalleHabitacion.jsx'));
+const GestionHabitaciones = perezosa(() => import('./modules/habitaciones/pages/GestionHabitaciones.jsx'));
+const CrearHabitacion = perezosa(() => import('./modules/habitaciones/pages/CrearHabitacion.jsx'));
+const TiposHabitacion = perezosa(() => import('./modules/habitaciones/pages/TiposHabitacion.jsx'));
 
 // Módulo: Reservas Hoteleras (solo reservas: las del cliente y la gestión del ADMIN)
-import MisReservasHotel from './modules/reservasHoteleras/pages/MisReservasHotel.jsx';
-import GestionarReservasHotel from './modules/reservasHoteleras/pages/GestionarReservasHotel.jsx';
+const MisReservasHotel = perezosa(() => import('./modules/reservasHoteleras/pages/MisReservasHotel.jsx'));
+const GestionarReservasHotel = perezosa(() => import('./modules/reservasHoteleras/pages/GestionarReservasHotel.jsx'));
 
 // Módulo: Recepción (ADMIN reserva a nombre de un cliente)
-import NuevaReservaCliente from './modules/recepcion/pages/NuevaReservaCliente.jsx';
+const NuevaReservaCliente = perezosa(() => import('./modules/recepcion/pages/NuevaReservaCliente.jsx'));
 
 
 // Módulo: Gestión de Usuarios (Exclusivo ADMIN)
-import UsuariosH from './modules/usuarios/pages/UsuariosH.jsx';
-import UsuariosE from './modules/usuarios/pages/UsuariosE.jsx';
-import UsuariosC from './modules/usuarios/pages/UsuariosC.jsx';
-import MiPerfil from './modules/usuarios/pages/MiPerfil.jsx';
+const UsuariosH = perezosa(() => import('./modules/usuarios/pages/UsuariosH.jsx'));
+const UsuariosE = perezosa(() => import('./modules/usuarios/pages/UsuariosE.jsx'));
+const UsuariosC = perezosa(() => import('./modules/usuarios/pages/UsuariosC.jsx'));
+const MiPerfil = perezosa(() => import('./modules/usuarios/pages/MiPerfil.jsx'));
 
 // Módulo: Calendario de ocupación y reportes (Exclusivo ADMIN)
-import CalendarioOcupacion from './modules/calendario/pages/CalendarioOcupacion.jsx';
-import Reportes from './modules/reportes/pages/Reportes.jsx';
+const CalendarioOcupacion = perezosa(() => import('./modules/calendario/pages/CalendarioOcupacion.jsx'));
+const Reportes = perezosa(() => import('./modules/reportes/pages/Reportes.jsx'));
 
 // Módulo: Consumos (cargos a la reserva o a la cuenta de socio), eventos y socios
-import GestionCargos from './modules/cargos/pages/GestionCargos.jsx';
-import MiCuenta from './modules/cargos/pages/MiCuenta.jsx';
-import EventosCliente from './modules/eventos/pages/EventosCliente.jsx';
-import GestionEventos from './modules/eventos/pages/GestionEventos.jsx';
-import PanelSocios from './modules/membresias/pages/PanelSocios.jsx';
+const GestionCargos = perezosa(() => import('./modules/cargos/pages/GestionCargos.jsx'));
+const MiCuenta = perezosa(() => import('./modules/cargos/pages/MiCuenta.jsx'));
+const EventosCliente = perezosa(() => import('./modules/eventos/pages/EventosCliente.jsx'));
+const GestionEventos = perezosa(() => import('./modules/eventos/pages/GestionEventos.jsx'));
+const PanelSocios = perezosa(() => import('./modules/membresias/pages/PanelSocios.jsx'));
 
-// Módulo: Mensajes (Exclusivo ADMIN)
-import  AdminMensajes  from "./modules/mensajes/pages/AdminMensajes.jsx";
+// Módulo: Mensajes (admin y recepción)
+const AdminMensajes = perezosa(() => import('./modules/mensajes/pages/AdminMensajes.jsx'));
 
 // Módulo: Mensajes (Usuario normal — ve sus propios mensajes y respuestas del admin)
-import MisMensajes from './modules/mensajes/pages/MisMensajes.jsx';
+const MisMensajes = perezosa(() => import('./modules/mensajes/pages/MisMensajes.jsx'));
 
 // Módulo: Verificación de cuenta (Público)
-import VerificarCuenta from './modules/auth/pages/VerificarCuenta.jsx';
+const VerificarCuenta = perezosa(() => import('./modules/auth/pages/VerificarCuenta.jsx'));
 
 // Módulo: Restablecimiento de contraseña (Público)
-import RestablecerPassword from './modules/auth/pages/RestablecerPassword.jsx';
+const RestablecerPassword = perezosa(() => import('./modules/auth/pages/RestablecerPassword.jsx'));
 
+const NoEncontrada = perezosa(() => import('./modules/home/pages/NoEncontrada.jsx'));
 
-/**
- * Componente Principal de la Aplicación (App)
- * Configura el proveedor de tema, el enrutamiento dinámico de React Router Dom v6
- * y la división de accesos según el estado de autenticación y roles de usuario.
- */
 /** /detalle/:id (ruta anterior) → /habitaciones/:id */
 function RedireccionDetalleHabitacion() {
     const { id } = useParams();
     return <Navigate to={`/habitaciones/${id}`} replace />;
 }
 
-export default function App() {
-    return (
-        <ThemeProvider>
-            <BrowserRouter>
-                <Routes>
+// Lo que cada quien va a abrir a continuación, en orden
+const PRECARGA = {
+    publica: [Inicio, Register, Forgot],
+    cliente: [Inicio, ReservasD, ReservasDCatalogo, CatalogoHabitaciones, DetalleHabitacion, ReservarEspacioD, EventosCliente,
+        ReservasDSolicitadas, MisReservasHotel, MiCuenta, Contactos, MiPerfil, MisMensajes],
+    recepcion: [Inicio, GestionarReservas, GestionarReservasHotel, NuevaReservaCliente, CalendarioOcupacion, GestionCargos,
+        AdminMensajes, EventosCliente, MiPerfil],
+    admin: [Inicio, ReservasD, GestionarReservas, GestionarReservasHotel, CalendarioOcupacion, Reportes, NuevaReservaCliente,
+        GestionEspacios, GestionHabitaciones, TiposHabitacion, CrearHabitacion, UsuariosH, UsuariosC, UsuariosE,
+        AdminMensajes, GestionCargos, GestionEventos, PanelSocios, MiPerfil],
+};
+
+// Quién entra a cada ruta (el backend valida lo mismo)
+const ADMIN = ["admin"];
+const PERSONAL = ["admin", "recepcion"];
+const RESERVAN = ["admin", "cliente"]; // reservas propias: recepción solo reserva a nombre de clientes
+
+const RUTAS = createRoutesFromElements(
+                <>
                     
                     {/* =========================================================
                         RUTAS PÚBLICAS (Accesibles sin iniciar sesión)
@@ -113,7 +132,7 @@ export default function App() {
                     <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
 
                         {/* Vista de Inicio del Sistema */}
-                        {/* Admin: panel de control (dashboard). Cliente: portada con los servicios. */}
+                        {/* Admin y recepción: panel de control (dashboard). Cliente: portada con los servicios. */}
                         <Route path="/home" element={<Inicio />} />
 
                         {/* Sección informativa / Formulario de contacto directo */}
@@ -123,37 +142,37 @@ export default function App() {
                         <Route path="/mi-perfil" element={<MiPerfil />} />
 
                         {/* Historial de mensajes que el usuario en sesión envió, con respuestas del admin */}
-                        <Route path="/mis-mensajes" element={<MisMensajes />} />
+                        <Route path="/mis-mensajes" element={<RutaProtegida roles={RESERVAN}><MisMensajes /></RutaProtegida>} />
 
                         {/* Eventos publicados del club y consumos del cliente (lo cargado a sus reservas o cuenta de socio) */}
                         <Route path="/eventos" element={<EventosCliente />} />
-                        <Route path="/mi-cuenta" element={<MiCuenta />} />
+                        <Route path="/mi-cuenta" element={<RutaProtegida roles={RESERVAN}><MiCuenta /></RutaProtegida>} />
 
                         {/* -----------------------------------------------------
                             SUB-SISTEMA: RESERVAS DEPORTIVAS (Pádel, Tenis, etc.)
                             ----------------------------------------------------- */}
                         <Route path="/reservas-deportivas" element={<ReservasD />}>
                             {/* Index: Catálogo o panel principal de opciones deportivas */}
-                            <Route index element={<ReservasDCatalogo />} />
+                            <Route index element={<RutaProtegida roles={RESERVAN}><ReservasDCatalogo /></RutaProtegida>} />
                             
                             {/* Historial o listado de reservas del usuario en sesión */}
-                            <Route path="mis-reservas" element={<ReservasDSolicitadas />} />
+                            <Route path="mis-reservas" element={<RutaProtegida roles={RESERVAN}><ReservasDSolicitadas /></RutaProtegida>} />
                             
                             {/* Formulario o grilla horaria para agendar una nueva cancha */}
-                            <Route path="reservar-espacio" element={<ReservarEspacioD />} />
+                            <Route path="reservar-espacio" element={<RutaProtegida roles={RESERVAN}><ReservarEspacioD /></RutaProtegida>} />
                             
                             {/* Panel administrativo para aprobar, cancelar o ver todas las canchas */}
                             {/* FIX hallazgo #14: esta ruta y las 2 siguientes (crear/editar) no tenían
-                                soloAdmin={true}, a diferencia de /usuarios, /mensajes, /crear-habitacion
+                                restricción de rol, a diferencia de /usuarios, /mensajes, /crear-habitacion
                                 y /gestionar-habitaciones que sí lo llevan. Cualquier CLIENTE autenticado
                                 que tecleara la URL directamente veía el panel de gestión deportiva. */}
                             <Route path="gestionar" element={
-                                <RutaProtegida soloAdmin={true}><GestionarReservas /></RutaProtegida>
+                                <RutaProtegida roles={PERSONAL}><GestionarReservas /></RutaProtegida>
                             } />
 
                             {/* Administración de espacios deportivos (crear, editar, imagen, estado) */}
                             <Route path="espacios" element={
-                                <RutaProtegida soloAdmin={true}><GestionEspacios /></RutaProtegida>
+                                <RutaProtegida roles={ADMIN}><GestionEspacios /></RutaProtegida>
                             } />
 
                             {/* Se quitaron las rutas "crear" y "editar": eran formularios de
@@ -165,27 +184,27 @@ export default function App() {
                             HABITACIONES — todo lo de las habitaciones
                             ----------------------------------------------------- */}
                         {/* Catálogo: ver disponibilidad y reservar (clientes y admin) */}
-                        <Route path="/habitaciones" element={<CatalogoHabitaciones />} />
+                        <Route path="/habitaciones" element={<RutaProtegida roles={RESERVAN}><CatalogoHabitaciones /></RutaProtegida>} />
                         {/* Solo ADMIN: administrar, crear y tipos de habitación */}
                         <Route path="/habitaciones/gestionar" element={
-                            <RutaProtegida soloAdmin={true}><GestionHabitaciones /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><GestionHabitaciones /></RutaProtegida>
                         } />
                         <Route path="/habitaciones/crear" element={
-                            <RutaProtegida soloAdmin={true}><CrearHabitacion /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><CrearHabitacion /></RutaProtegida>
                         } />
                         <Route path="/habitaciones/tipos" element={
-                            <RutaProtegida soloAdmin={true}><TiposHabitacion /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><TiposHabitacion /></RutaProtegida>
                         } />
                         {/* Detalle de una habitación (las rutas fijas de arriba tienen prioridad) */}
-                        <Route path="/habitaciones/:id" element={<DetalleHabitacion />} />
+                        <Route path="/habitaciones/:id" element={<RutaProtegida roles={RESERVAN}><DetalleHabitacion /></RutaProtegida>} />
 
                         {/* -----------------------------------------------------
                             RESERVAS HOTELERAS — solo las reservas
                             ----------------------------------------------------- */}
-                        <Route path="/reservas-hoteleras/mis-reservas" element={<MisReservasHotel />} />
+                        <Route path="/reservas-hoteleras/mis-reservas" element={<RutaProtegida roles={RESERVAN}><MisReservasHotel /></RutaProtegida>} />
                         {/* Gestión de reservas hoteleras: aprobar / cancelar con motivo */}
                         <Route path="/reservas-hoteleras/gestionar" element={
-                            <RutaProtegida soloAdmin={true}><GestionarReservasHotel /></RutaProtegida>
+                            <RutaProtegida roles={PERSONAL}><GestionarReservasHotel /></RutaProtegida>
                         } />
 
                         {/* Rutas anteriores: redirigen a las nuevas para no romper enlaces guardados */}
@@ -198,12 +217,12 @@ export default function App() {
 
                         {/* Recepción: registrar una reserva (deportiva u hotelera) a nombre de un cliente */}
                         <Route path="/recepcion/nueva-reserva" element={
-                            <RutaProtegida soloAdmin={true}><NuevaReservaCliente /></RutaProtegida>
+                            <RutaProtegida roles={PERSONAL}><NuevaReservaCliente /></RutaProtegida>
                         } />
 
                         {/* =========================================================
                             RUTAS PROTEGIDAS CON PRIVILEGIOS DE ADMINISTRADOR
-                            (Filtro estricto por rol 'ROL_ADMIN')
+                            (roles={ADMIN}) y del personal, con recepción (roles={PERSONAL})
                             ========================================================= */}
                         
                         {/* --- PANEL DE CONTROL (indicadores del día, pendientes, habitaciones) --- */}
@@ -213,46 +232,76 @@ export default function App() {
                         {/* --- MÓDULO CONTROL DE USUARIOS --- */}
                         {/* Tabla principal de control, visualización y auditoría de usuarios */}
                         <Route path="/usuarios" element={
-                            <RutaProtegida soloAdmin={true}><UsuariosH /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><UsuariosH /></RutaProtegida>
                         } />
                         
                         {/* Formulario de edición de perfiles o cambio de roles */}
                         <Route path="/usuarios-edit" element={
-                            <RutaProtegida soloAdmin={true}><UsuariosE /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><UsuariosE /></RutaProtegida>
                         } />
                         
                         {/* Formulario de alta para personal administrativo interno */}
                         <Route path="/usuarios-crear" element={
-                            <RutaProtegida soloAdmin={true}><UsuariosC /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><UsuariosC /></RutaProtegida>
                         } />
 
                         {/* --- MÓDULO CONTROL DE MENSAJES --- */}
                         <Route path="/mensajes" element={
-                            <RutaProtegida soloAdmin={true}><AdminMensajes /></RutaProtegida>
+                            <RutaProtegida roles={PERSONAL}><AdminMensajes /></RutaProtegida>
                         } />
 
                         {/* Calendario semanal de ocupación y reportes exportables (Excel / PDF) */}
                         <Route path="/calendario" element={
-                            <RutaProtegida soloAdmin={true}><CalendarioOcupacion /></RutaProtegida>
+                            <RutaProtegida roles={PERSONAL}><CalendarioOcupacion /></RutaProtegida>
                         } />
                         <Route path="/reportes" element={
-                            <RutaProtegida soloAdmin={true}><Reportes /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><Reportes /></RutaProtegida>
                         } />
 
                         {/* Consumos y cuentas, eventos del club y programa de socios */}
                         <Route path="/cargos" element={
-                            <RutaProtegida soloAdmin={true}><GestionCargos /></RutaProtegida>
+                            <RutaProtegida roles={PERSONAL}><GestionCargos /></RutaProtegida>
                         } />
                         <Route path="/eventos/gestionar" element={
-                            <RutaProtegida soloAdmin={true}><GestionEventos /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><GestionEventos /></RutaProtegida>
                         } />
                         <Route path="/socios" element={
-                            <RutaProtegida soloAdmin={true}><PanelSocios /></RutaProtegida>
+                            <RutaProtegida roles={ADMIN}><PanelSocios /></RutaProtegida>
                         } />
 
                     </Route>
-                </Routes>
+
+                    {/* Cualquier otra dirección */}
+                    <Route path="*" element={<NoEncontrada />} />
+                </>
+);
+
+/**
+ * Componente Principal de la Aplicación (App)
+ * Configura el proveedor de tema, el enrutador y las pantallas. Las rutas están arriba, en RUTAS.
+ */
+export default function App() {
+    return (
+        <ThemeProvider>
+            <BrowserRouter>
+                <Pantallas />
             </BrowserRouter>
         </ThemeProvider>
+    );
+}
+
+function Pantallas() {
+    const { user, rol } = useAuth();
+    const visible = useRutaVisible(RUTAS);
+    const pantalla = useRoutes(RUTAS, visible);
+    const quien = user ? rol : 'publica';
+
+    useEffect(() => precargar([{ cargar: cargarAlertas }, ...PRECARGA[quien]]), [quien]);
+
+    return (
+        <>
+            <CambioDeRuta pathname={visible.pathname} />
+            <Suspense fallback={<LoadingSpinner />}>{pantalla}</Suspense>
+        </>
     );
 }

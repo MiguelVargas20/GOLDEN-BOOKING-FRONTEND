@@ -1,5 +1,4 @@
-import Swal from "sweetalert2";
-import { escapeHtml } from "../../utils/escapeHtml";
+import Swal from "../../utils/alertas";
 import { fechaHora } from "../../utils/formato";
 
 const ACCIONES = {
@@ -12,7 +11,7 @@ const ACCIONES = {
   CALIFICADA: { texto: "Calificada", clase: "calificada" },
   ACOMPANANTES: { texto: "Acompañantes actualizados", clase: "reprogramada" },
 };
-const ROLES = { ADMINISTRADOR: "administración", CLIENTE: "cliente", SISTEMA: "automático" };
+const QUIENES = { ADMINISTRADOR: "administración", RECEPCION: "recepción", CLIENTE: "cliente", SISTEMA: "automático" };
 
 /**
  * Eventos del historial de una reserva. Las reservas creadas antes de que
@@ -36,27 +35,30 @@ export function eventosDe(reserva) {
   return eventos;
 }
 
+function quien({ usuario, rol }) {
+  const texto = QUIENES[rol] || rol;
+  return usuario && usuario !== "sistema" ? `${usuario} (${texto || "—"})` : texto || "—";
+}
+
 /** Muestra el historial (quién hizo cada cambio y cuándo) en un diálogo. */
 export function verHistorial(titulo, reserva) {
   const eventos = eventosDe(reserva);
-  const html = eventos.length === 0
-    ? "<p class='gb-swal-nota'>Esta reserva no tiene cambios registrados.</p>"
-    : `<ol class="gb-historial">${eventos.map((e) => {
-        const accion = ACCIONES[e.accion] || { texto: e.accion, clase: "creada" };
-        const quien = e.usuario && e.usuario !== "sistema"
-          ? `${escapeHtml(e.usuario)} (${ROLES[e.rol] || escapeHtml(e.rol || "")})`
-          : ROLES[e.rol] || "—";
-        return `<li class="gb-historial-${accion.clase}">
-            <strong>${escapeHtml(accion.texto)}</strong>
-            <span>${escapeHtml(fechaHora(e.fecha))} · ${quien}</span>
-            ${e.detalle ? `<em>${escapeHtml(e.detalle)}</em>` : ""}
-          </li>`;
-      }).join("")}</ol>`;
   return Swal.fire({
     title: titulo,
-    html,
     confirmButtonText: "Cerrar",
-    confirmButtonColor: "#f38d1e",
-    customClass: { popup: "gb-swal-historial" },
+    contenido: eventos.length === 0 ? <p className="gb-nota">Esta reserva no tiene cambios registrados.</p> : (
+      <ol className="gb-historial">
+        {eventos.map((e, i) => {
+          const accion = ACCIONES[e.accion] || { texto: e.accion, clase: "creada" };
+          return (
+            <li key={i} className={`gb-historial-${accion.clase}`}>
+              <strong>{accion.texto}</strong>
+              <span>{fechaHora(e.fecha)} · {quien(e)}</span>
+              {e.detalle && <em>{e.detalle}</em>}
+            </li>
+          );
+        })}
+      </ol>
+    ),
   });
 }

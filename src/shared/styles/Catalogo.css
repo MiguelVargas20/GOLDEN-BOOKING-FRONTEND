@@ -8,12 +8,14 @@
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid var(--gb-border); background: var(--gb-surface); color: var(--gb-text-primary);
   border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.gb-chip:hover { border-color: var(--gb-primary);
 }
 .gb-chip span {
-  background: var(--gb-surface-hover); border-radius: 999px; padding: 0 8px; font-size: 0.75rem; color: var(--gb-text-muted);
+  background: var(--gb-surface-hover); border-radius: 999px; padding: 0 8px; font-size: 0.8rem; color: var(--gb-text-muted);
 }
-.gb-chip.activo { border-color: var(--gb-primary); background: var(--gb-icon-bg); color: var(--gb-primary); }
+.gb-chip.activo { border-color: var(--gb-primary); background: var(--gb-icon-bg); color: var(--gb-primary-text); }
 .gb-chip.activo span { background: var(--gb-primary); color: #fff; }
 
 .gb-vacio {
@@ -28,19 +30,22 @@
 
 .ge-card {
   display: flex; flex-direction: column;
-  background: var(--gb-surface); border: 1px solid var(--gb-border); border-radius: 16px; overflow: hidden;
-  transition: transform 0.15s, box-shadow 0.15s;
+  background: var(--gb-surface); border: 1px solid var(--gb-border); border-radius: var(--gb-radio); overflow: hidden; box-shadow: var(--gb-sombra);
+  transition: transform 0.25s var(--gb-curva), box-shadow 0.25s;
 }
-.ge-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08); }
+.ge-card:hover { transform: translateY(-3px); box-shadow: var(--gb-sombra-alta); }
 .ge-card.atenuada .ge-imagen img { filter: grayscale(0.6); opacity: 0.8; }
 
 .ge-imagen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--gb-surface-hover); }
 /* La foto llena el marco y se recorta: todas las tarjetas miden lo mismo sin importar el tamaño original */
-.ge-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ge-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--gb-curva); }
+@media (prefers-reduced-motion: no-preference) {
+  .ge-card:hover .ge-imagen img { transform: scale(1.04); }
+}
 
 .ge-estado {
   position: absolute; top: 10px; left: 10px;
-  padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 .ge-estado-activo        { background: var(--gb-status-success-bg); color: var(--gb-status-success-text); }
@@ -48,8 +53,8 @@
 .ge-estado-inactivo      { background: var(--gb-surface-hover); color: var(--gb-text-muted); }
 
 .ge-cuerpo { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
-.ge-deporte { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gb-primary); }
-.ge-nombre { font-size: 1.05rem; font-weight: 800; margin: 0; color: var(--gb-item-title); }
+.ge-deporte { font-size: 0.8rem; font-weight: 700; color: var(--gb-primary-text); }
+.ge-nombre { font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--gb-item-title); }
 .ge-descripcion { font-size: 0.85rem; color: var(--gb-text-muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ge-datos { list-style: none; padding: 0; margin: 6px 0 10px; display: grid; gap: 4px; font-size: 0.85rem; color: var(--gb-text-primary); }
 .ge-datos li { display: flex; align-items: center; gap: 8px; }

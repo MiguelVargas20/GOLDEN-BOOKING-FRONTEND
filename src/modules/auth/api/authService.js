@@ -41,6 +41,24 @@ export async function loginUsuario(data) {
 }
 
 /**
+ * Entra a la cuenta de demostración (cliente, compartida y limitada), sin contraseña.
+ * @returns {Promise<Object>} La misma respuesta del login, con demo: true.
+ * @throws {Object} Error formateado con un mensaje amigable para el usuario.
+ */
+export async function entrarDemo() {
+    let res;
+    try {
+        res = await fetch(`${BASE_URL}/auth/demo`, { method: "POST", credentials: "include" });
+    } catch {
+        throw { message: "Error de conexión con el servidor" };
+    }
+    if (!res.ok) {
+        throw { message: await extraerMensajeError(res, "La demo no está disponible en este momento") };
+    }
+    return await res.json();
+}
+
+/**
  * Registra un nuevo usuario tipo cliente en la base de datos del sistema.
  * @param {Object} data - Formulario con la información del nuevo usuario.
  * @returns {Promise<Object>} Objeto del usuario creado.
