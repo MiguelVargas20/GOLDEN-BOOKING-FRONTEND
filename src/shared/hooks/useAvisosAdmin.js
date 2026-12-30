@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import Swal from "sweetalert2";
+import Swal from "../utils/alertas";
 import { API_URL, authHeaderToken } from "../api/apiUtils";
 import { useAuth } from "../context/AuthContext";
 import { avisarReservasCambiaron } from "./eventosReservas";
@@ -58,7 +58,6 @@ export function useAvisosAdmin() {
             text: texto,
             showConfirmButton: true,
             confirmButtonText: "Ver",
-            confirmButtonColor: "#f38d1e",
             showCloseButton: true,
             timer: 9000,
             timerProgressBar: true,

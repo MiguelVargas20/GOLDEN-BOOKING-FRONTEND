@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Modal, Spinner } from "react-bootstrap";
+import { Spinner } from "react-bootstrap";
 import { BsPencil, BsPeople } from "react-icons/bs";
+import Ventana from "../Ventana";
 import EstadoReservaBadge from "./EstadoReservaBadge";
+import FichaReserva from "./FichaReserva";
 import EditorMiembros from "./EditorMiembros";
 import { TIPOS_DOC_MIEMBRO, limpiarMiembros, validarMiembros } from "../../utils/miembros";
 import "./ModalDetalleReserva.css";
@@ -12,11 +14,11 @@ import "./ModalDetalleReserva.css";
  * onGuardarMiembros, se pueden editar los acompañantes.
  *
  * @param {Object} reserva - la reserva (con miembros, implAlquilados, descuento, estado)
- * @param {Object} filas - { etiqueta: valor } con lugar, fechas y total
+ * @param {Object} ficha - propiedades de FichaReserva (lugar, fechas, total)
  * @param {string} docTitular - documento del titular (no puede ser acompañante)
  * @param {(miembros) => Promise} [onGuardarMiembros]
  */
-export default function ModalDetalleReserva({ titulo, reserva, filas, docTitular, onCerrar, onGuardarMiembros }) {
+export default function ModalDetalleReserva({ reserva, ficha, docTitular, onCerrar, onGuardarMiembros }) {
   const [editando, setEditando] = useState(false);
   const [miembros, setMiembros] = useState(() => (reserva.miembros || []).map((m) => ({ ...m })));
   const [error, setError] = useState(null);
@@ -40,66 +42,55 @@ export default function ModalDetalleReserva({ titulo, reserva, filas, docTitular
 
   const actuales = reserva.miembros || [];
 
-  return (
-    <Modal show onHide={onCerrar} centered size="lg">
-      <Modal.Header closeButton>
-        <Modal.Title>{titulo}</Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <div className="dr-estado"><EstadoReservaBadge estado={reserva.estado} /></div>
-        <dl className="dr-datos">
-          {Object.entries(filas).map(([k, v]) => (
-            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-          {reserva.descuento > 0 && <div><dt>Descuento de socio</dt><dd>{reserva.descuento} %</dd></div>}
-          {reserva.implAlquilados && <div><dt>Implementos</dt><dd>{reserva.implAlquilados}</dd></div>}
-          {reserva.rqrEntrenador && <div><dt>Entrenador</dt><dd>Sí</dd></div>}
-          <div><dt>Personas</dt><dd>{actuales.length + 1} (titular{actuales.length ? ` + ${actuales.length}` : ""})</dd></div>
-        </dl>
+  const descartar = () => {
+    setEditando(false);
+    setMiembros(actuales.map((m) => ({ ...m })));
+    setError(null);
+  };
 
-        <div className="dr-miembros">
-          <div className="dr-miembros-cabecera">
-            <h3><BsPeople /> Acompañantes</h3>
-            {editable && !editando && (
-              <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => setEditando(true)}>
-                <BsPencil /> Editar
-              </button>
-            )}
-          </div>
-          {error && <div className="alert alert-danger py-2">{error}</div>}
-          {editando ? (
-            <>
-              <EditorMiembros miembros={miembros} onCambio={setMiembros} deshabilitado={guardando} />
-              <div className="d-flex gap-2 justify-content-end mt-3">
-                <button type="button" className="btn-gb btn-gb-secondary btn-gb-sm" disabled={guardando}
-                  onClick={() => { setEditando(false); setMiembros(actuales.map((m) => ({ ...m }))); setError(null); }}>
-                  Cancelar
-                </button>
-                <button type="button" className="btn-gb btn-gb-primary btn-gb-sm" onClick={guardar} disabled={guardando}>
-                  {guardando ? <Spinner size="sm" /> : "Guardar acompañantes"}
-                </button>
-              </div>
-            </>
-          ) : actuales.length === 0 ? (
-            <p className="gb-ayuda m-0">Sin acompañantes registrados.</p>
-          ) : (
-            <table className="dr-tabla">
-              <thead><tr><th>Nombre</th><th>Documento</th></tr></thead>
-              <tbody>
-                {actuales.map((m) => (
-                  <tr key={m.numeroDocumento}>
-                    <td>{m.nombre}</td>
-                    <td>{TIPOS_DOC_MIEMBRO[m.tipoDocumento] || m.tipoDocumento} {m.numeroDocumento}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+  return (
+    <Ventana titulo="Detalle de la reserva" detalle={<EstadoReservaBadge estado={reserva.estado} />} onCerrar={onCerrar} ocupada={guardando}
+      pie={(cerrar) => (editando ? (
+        <>
+          <button type="button" className="btn-gb btn-gb-neutral" onClick={descartar} disabled={guardando}>Descartar</button>
+          <button type="button" className="btn-gb btn-gb-primary" onClick={guardar} disabled={guardando}>
+            {guardando ? <><Spinner size="sm" /> Guardando…</> : "Guardar acompañantes"}
+          </button>
+        </>
+      ) : <button type="button" className="btn-gb btn-gb-neutral" onClick={cerrar}>Cerrar</button>)}>
+      <FichaReserva {...ficha} filas={{
+        ...ficha.filas,
+        Implementos: reserva.implAlquilados,
+        Entrenador: reserva.rqrEntrenador && "Sí",
+        "Descuento de socio": reserva.descuento > 0 && `${reserva.descuento} %`,
+        Personas: actuales.length + 1,
+      }} />
+
+      <section className="dr-miembros">
+        <div className="dr-miembros-cabecera">
+          <h3><BsPeople /> Acompañantes</h3>
+          {editable && !editando && (
+            <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => setEditando(true)}>
+              <BsPencil /> Editar
+            </button>
           )}
         </div>
-      </Modal.Body>
-      <Modal.Footer>
-        <button type="button" className="btn-gb btn-gb-primary" onClick={onCerrar}>Cerrar</button>
-      </Modal.Footer>
-    </Modal>
+        {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+        {editando ? (
+          <EditorMiembros miembros={miembros} onCambio={setMiembros} deshabilitado={guardando} />
+        ) : actuales.length === 0 ? (
+          <p className="gb-ayuda m-0">Solo va el titular.</p>
+        ) : (
+          <ul className="dr-lista">
+            {actuales.map((m) => (
+              <li key={m.numeroDocumento}>
+                <strong>{m.nombre}</strong>
+                <span>{TIPOS_DOC_MIEMBRO[m.tipoDocumento] || m.tipoDocumento} {m.numeroDocumento}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Ventana>
   );
 }

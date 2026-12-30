@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsArrowLeft } from "react-icons/bs";
 import { actualizarUsuario } from "../api/UserApi";
 import { useAuth } from "../../../shared/context/AuthContext";
@@ -48,7 +48,6 @@ export default function UsuariosE() {
         title: "¿Cambiar el número de documento?",
         text: "Las reservas de este usuario se moverán al nuevo número de documento.",
         icon: "warning", showCancelButton: true, confirmButtonText: "Sí, cambiarlo", cancelButtonText: "Revisar",
-        confirmButtonColor: "#f38d1e",
       });
       if (!isConfirmed) return;
     }
@@ -60,7 +59,7 @@ export default function UsuariosE() {
         estado: valores.estado,
         roles: [valores.rol],
       });
-      await Swal.fire({ title: "Usuario actualizado", icon: "success", timer: 1500, showConfirmButton: false });
+      Swal.fire({ title: "Usuario actualizado", icon: "success", timer: 1500, showConfirmButton: false });
       navigate("/usuarios");
     } catch (err) {
       setError(err.message || "No se pudo actualizar el usuario.");

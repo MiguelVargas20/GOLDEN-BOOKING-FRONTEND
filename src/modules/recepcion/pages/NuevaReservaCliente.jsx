@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Form, Row, Col, Spinner, Alert } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import {
-  BsSearch, BsPersonCheck, BsPersonX, BsTrophy, BsBuilding, BsCheck2Circle, BsArrowLeft, BsCheck2,
-} from "react-icons/bs";
+  BsSearch, BsPersonCheck, BsPersonX, BsTrophy, BsBuilding, BsCheck2Circle, BsArrowLeft, BsCheck2, BsCalendarPlus } from "react-icons/bs";
 import CampoFecha from "../../../shared/components/fechas/CampoFecha";
 import SelectorHorario from "../../../shared/components/fechas/SelectorHorario";
 import EditorMiembros from "../../../shared/components/reservas/EditorMiembros";
@@ -25,8 +24,8 @@ import { datosTipo } from "../../habitaciones/utils/tipoHabitacion";
 import { crearReservaHotel, obtenerFechasOcupadas } from "../../reservasHoteleras/api/ReservaHotelApi";
 import { haySolapamiento } from "../../reservasHoteleras/utils/fechasHotel";
 import { aFecha, aInicioDelDiaLocal, aTextoFecha } from "../../../shared/utils/fechas";
-import { pesos, hora, fecha } from "../../../shared/utils/formato";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
+import { pesos } from "../../../shared/utils/formato";
+import FichaReserva from "../../../shared/components/reservas/FichaReserva";
 
 const UN_DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -159,27 +158,30 @@ export default function NuevaReservaCliente() {
   const registrar = async () => {
     const problema = validarMiembros(miembros, cliente.documento?.numeroD);
     if (problema) {
-      Swal.fire({ title: "Revisa los acompañantes", text: problema, icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Revisa los acompañantes", text: problema, icon: "warning" });
       return;
     }
     const nombre = `${cliente.nombre} ${cliente.apellido}`;
-    const filas = tipo === "deporte"
-      ? { Cliente: nombre, Espacio: espacio.nombre, Fecha: `${fecha(inicio)} · ${hora(inicio)} – ${hora(fin)}`, Total: pesos(totalDeporte) }
-      : { Huésped: nombre, Habitación: `N.º ${habitacion.numeroHabitacion}`, Estadía: `${fecha(checkIn)} → ${fecha(checkOut)} (${noches} noches)`, Total: pesos(totalHotel) };
+    const ficha = tipo === "deporte"
+      ? { tipo: "DEPORTE", lugar: espacio.nombre, inicio, fin, filas: { Cliente: nombre }, total: pesos(totalDeporte) }
+      : { tipo: "HOTEL", lugar: `Habitación ${habitacion.numeroHabitacion}`, inicio: checkIn, fin: checkOut, filas: { Huésped: nombre }, total: pesos(totalHotel) };
 
     const { isConfirmed } = await Swal.fire({
       title: "¿Registrar la reserva?",
-      html: `<div class="gb-swal-detalle">${Object.entries(filas)
-        .map(([k, v]) => `<div><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join("")}</div>
-        <p class="gb-swal-nota">${confirmarYa
-          ? "Quedará <strong>confirmada</strong> y el cliente recibirá el correo de confirmación."
-          : "Quedará <strong>pendiente</strong> de aprobación."}</p>`,
-      icon: "question",
+      contenido: (
+        <>
+          <FichaReserva {...ficha} />
+          <p className="gb-nota">
+            {confirmarYa
+              ? <>Quedará <strong>confirmada</strong> y el cliente recibirá el correo de confirmación.</>
+              : <>Quedará <strong>pendiente</strong> de aprobación.</>}
+          </p>
+        </>
+      ),
+      icono: BsCalendarPlus,
       showCancelButton: true,
       confirmButtonText: "Sí, registrar",
       cancelButtonText: "Revisar",
-      confirmButtonColor: "#f38d1e",
-      cancelButtonColor: "#6c757d",
     });
     if (!isConfirmed) return;
 
@@ -209,11 +211,10 @@ export default function NuevaReservaCliente() {
         title: "Reserva registrada",
         text: confirmarYa ? "La reserva quedó confirmada." : "La reserva quedó pendiente de aprobación.",
         icon: "success",
-        confirmButtonColor: "#f38d1e",
       });
       navigate(tipo === "deporte" ? "/reservas-deportivas/gestionar" : "/reservas-hoteleras/gestionar");
     } catch (err) {
-      Swal.fire({ title: "No se pudo registrar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo registrar", text: err.message, icon: "error" });
     } finally {
       setEnviando(false);
     }

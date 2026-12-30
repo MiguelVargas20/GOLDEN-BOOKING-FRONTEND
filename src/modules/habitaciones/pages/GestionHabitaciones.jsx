@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Spinner, Modal, Form, Row, Col } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsPencil, BsTrash, BsPlusLg, BsTags } from "react-icons/bs";
 import {
   listarHabitaciones, actualizarHabitacion, eliminarHabitacion, listarTiposHabitacion,
 } from "../api/HabitacionApi";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
 import { pesos } from "../../../shared/utils/formato";
 import Paginador from "../../../shared/components/reservas/Paginador";
 import GaleriaHabitacion from "../components/GaleriaHabitacion";
@@ -50,7 +49,7 @@ export default function GestionHabitaciones() {
       setPagina({ actual: datos.paginaActual ?? 0, total: datos.totalPaginas ?? 0, elementos: datos.totalElementos ?? 0 });
       setTipos(listaTipos);
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message || "No se pudieron cargar las habitaciones.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message || "No se pudieron cargar las habitaciones.", icon: "error" });
     } finally {
       setCargando(false);
     }
@@ -77,11 +76,11 @@ export default function GestionHabitaciones() {
   const guardar = async (e) => {
     e.preventDefault();
     if (!form.numeroHabitacion.trim()) {
-      Swal.fire({ title: "Falta el número", text: "El número de habitación es obligatorio.", icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Falta el número", text: "El número de habitación es obligatorio.", icon: "warning" });
       return;
     }
     if (!form.precioNoche || Number(form.precioNoche) <= 0) {
-      Swal.fire({ title: "Precio inválido", text: "Ingresa un precio por noche mayor a cero.", icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Precio inválido", text: "Ingresa un precio por noche mayor a cero.", icon: "warning" });
       return;
     }
 
@@ -95,10 +94,10 @@ export default function GestionHabitaciones() {
         descripcion: form.descripcion.trim() || null,
       });
       setEditando(null);
-      await Swal.fire({ title: "Habitación actualizada", icon: "success", timer: 1500, showConfirmButton: false });
+      Swal.fire({ title: "Habitación actualizada", icon: "success", timer: 1500, showConfirmButton: false });
       cargar(pagina.actual);
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message || "No se pudo actualizar.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message || "No se pudo actualizar.", icon: "error" });
     } finally {
       setGuardando(false);
     }
@@ -113,19 +112,19 @@ export default function GestionHabitaciones() {
   const eliminar = async (hab) => {
     const { isConfirmed } = await Swal.fire({
       title: "¿Eliminar habitación?",
-      html: `<p>La habitación <strong>${escapeHtml(hab.numeroHabitacion)}</strong> se eliminará permanentemente.</p>`,
-      icon: "warning", showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Cancelar",
-      confirmButtonColor: "#e53e3e", cancelButtonColor: "#6c757d",
+      contenido: <>La habitación <strong>{hab.numeroHabitacion}</strong> se eliminará permanentemente.</>,
+      icono: BsTrash, showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Cancelar",
+      tono: "peligro",
     });
     if (!isConfirmed) return;
 
     setEliminandoId(hab.id);
     try {
       await eliminarHabitacion(hab.id);
-      await Swal.fire({ title: "Habitación eliminada", icon: "success", timer: 1500, showConfirmButton: false });
+      Swal.fire({ title: "Habitación eliminada", icon: "success", timer: 1500, showConfirmButton: false });
       cargar(habitaciones.length === 1 && pagina.actual > 0 ? pagina.actual - 1 : pagina.actual);
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message || "No se pudo eliminar.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message || "No se pudo eliminar.", icon: "error" });
     } finally {
       setEliminandoId(null);
     }
@@ -201,10 +200,10 @@ export default function GestionHabitaciones() {
       <Paginador pagina={pagina.actual} totalPaginas={pagina.total} totalElementos={pagina.elementos}
         etiqueta="habitaciones" onCambiar={cargar} />
 
-      <Modal show={Boolean(editando)} onHide={() => !guardando && setEditando(null)} centered size="lg">
+      <Modal show={Boolean(editando)} onHide={() => !guardando && setEditando(null)} centered size="lg" scrollable>
         <Form onSubmit={guardar} className="gb-form">
           <Modal.Header closeButton>
-            <Modal.Title>Editar habitación <span className="gh-resaltado">{editando?.numeroHabitacion}</span></Modal.Title>
+            <Modal.Title as="h2">Editar habitación <span className="gh-resaltado">{editando?.numeroHabitacion}</span></Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Row className="g-4">
@@ -244,7 +243,7 @@ export default function GestionHabitaciones() {
             </Row>
           </Modal.Body>
           <Modal.Footer>
-            <button type="button" className="btn-gb btn-gb-secondary" onClick={() => setEditando(null)} disabled={guardando}>Cancelar</button>
+            <button type="button" className="btn-gb btn-gb-neutral" onClick={() => setEditando(null)} disabled={guardando}>Cancelar</button>
             <button type="submit" className="btn-gb btn-gb-primary" disabled={guardando}>
               {guardando ? <><Spinner size="sm" /> Guardando…</> : "Guardar cambios"}
             </button>

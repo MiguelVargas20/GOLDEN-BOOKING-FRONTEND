@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Form, Row, Col, Spinner, Dropdown } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import {
   BsPlusLg, BsPencil, BsTrash, BsClock, BsPeople, BsCashCoin, BsImage, BsCalendarCheck, BsThreeDotsVertical,
 } from "react-icons/bs";
@@ -11,7 +11,6 @@ import {
 } from "../api/EspacioDeportivoApi";
 import { imagenEspacio, usarImagenDeRespaldo, validarImagen, DEPORTES_SUGERIDOS } from "../utils/imagenEspacio";
 import { pesos } from "../../../shared/utils/formato";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
 import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
@@ -56,7 +55,7 @@ export default function GestionEspacios() {
     try {
       setEspacios(await listarEspacios());
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     } finally {
       setCargando(false);
     }
@@ -115,7 +114,7 @@ export default function GestionEspacios() {
     // Formato, peso y dimensiones (mismas reglas que el backend)
     const error = await validarImagen(elegido);
     if (error) {
-      Swal.fire({ title: "Imagen no válida", text: error, icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Imagen no válida", text: error, icon: "warning" });
       return;
     }
     setArchivo(elegido);
@@ -127,7 +126,7 @@ export default function GestionEspacios() {
   const guardar = async (e) => {
     e.preventDefault();
     if (form.horaCierre <= form.horaApertura) {
-      Swal.fire({ title: "Horario inválido", text: "La hora de cierre debe ser posterior a la de apertura.", icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Horario inválido", text: "La hora de cierre debe ser posterior a la de apertura.", icon: "warning" });
       return;
     }
     const datos = {
@@ -149,7 +148,7 @@ export default function GestionEspacios() {
           await subirImagenEspacio(guardado.id, archivo);
         } catch (err) {
           // El espacio ya quedó guardado: se avisa solo del problema con la imagen
-          await Swal.fire({ title: "Espacio guardado sin imagen", text: err.message, icon: "warning", confirmButtonColor: "#f38d1e" });
+          await Swal.fire({ title: "Espacio guardado sin imagen", text: err.message, icon: "warning" });
         }
       }
 
@@ -160,7 +159,7 @@ export default function GestionEspacios() {
         icon: "success", timer: 1600, showConfirmButton: false,
       });
     } catch (err) {
-      Swal.fire({ title: "No se pudo guardar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo guardar", text: err.message, icon: "error" });
     } finally {
       setGuardando(false);
     }
@@ -173,7 +172,7 @@ export default function GestionEspacios() {
       setEditando(actualizado);
       await cargar();
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
@@ -189,21 +188,24 @@ export default function GestionEspacios() {
         icon: "success", timer: estado === "ACTIVO" ? 1400 : 3500, showConfirmButton: false,
       });
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
   const eliminar = async (espacio) => {
     const { isConfirmed } = await Swal.fire({
       title: "¿Eliminar espacio?",
-      html: `<p><strong>${escapeHtml(espacio.nombre)}</strong> se eliminará permanentemente.</p>
-             <p style="font-size:0.85rem;color:#718096">Si tiene reservas en su historial no se puede eliminar: márcalo como <strong>Inactivo</strong>.</p>`,
-      icon: "warning",
+      contenido: (
+        <>
+          <strong>{espacio.nombre}</strong> se eliminará permanentemente.
+          <p className="gb-nota">Si tiene reservas en su historial no se puede eliminar: márcalo como <strong>Inactivo</strong>.</p>
+        </>
+      ),
+      icono: BsTrash,
       showCancelButton: true,
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#e53e3e",
-      cancelButtonColor: "#6c757d",
+      tono: "peligro",
     });
     if (!isConfirmed) return;
     try {
@@ -211,7 +213,7 @@ export default function GestionEspacios() {
       await cargar();
       Swal.fire({ title: "Espacio eliminado", icon: "success", timer: 1500, showConfirmButton: false });
     } catch (err) {
-      Swal.fire({ title: "No se pudo eliminar", text: err.message, icon: "info", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo eliminar", text: err.message, icon: "info" });
     }
   };
 
@@ -305,10 +307,10 @@ export default function GestionEspacios() {
       )}
 
       {/* ── Modal crear / editar ── */}
-      <Modal show={mostrarModal} onHide={() => !guardando && setMostrarModal(false)} size="lg" centered>
+      <Modal show={mostrarModal} onHide={() => !guardando && setMostrarModal(false)} size="lg" centered scrollable>
         <Form onSubmit={guardar}>
           <Modal.Header closeButton={!guardando}>
-            <Modal.Title>{editando ? "Editar espacio" : "Nuevo espacio deportivo"}</Modal.Title>
+            <Modal.Title as="h2">{editando ? "Editar espacio" : "Nuevo espacio deportivo"}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Row className="g-4">
@@ -401,7 +403,7 @@ export default function GestionEspacios() {
             </Row>
           </Modal.Body>
           <Modal.Footer>
-            <button type="button" className="btn-gb btn-gb-secondary" onClick={() => setMostrarModal(false)} disabled={guardando}>
+            <button type="button" className="btn-gb btn-gb-neutral" onClick={() => setMostrarModal(false)} disabled={guardando}>
               Cancelar
             </button>
             <button type="submit" className="btn-gb btn-gb-primary" disabled={guardando}>

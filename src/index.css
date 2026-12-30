@@ -45,31 +45,3 @@ body {
   border-color: var(--gb-border);
   color: var(--gb-text-primary);
 }
-
-/* ── Ventanas emergentes (Bootstrap y SweetAlert): mismo estilo, claro y oscuro ── */
-.modal-content {
-  background: var(--gb-surface);
-  color: var(--gb-text-primary);
-  border: 1px solid var(--gb-border);
-  border-radius: var(--gb-radio);
-  box-shadow: var(--gb-sombra-alta);
-}
-.modal-header, .modal-footer { border-color: var(--gb-border); }
-
-div:where(.swal2-container) div:where(.swal2-popup) {
-  background: var(--gb-surface);
-  color: var(--gb-text-primary);
-  border-radius: var(--gb-radio);
-  box-shadow: var(--gb-sombra-alta);
-  font-family: var(--font-texto);
-}
-div:where(.swal2-container) h2:where(.swal2-title) { color: var(--gb-item-title); font-size: 1.4rem; }
-div:where(.swal2-container) .swal2-html-container { font-size: 0.98rem; }
-div:where(.swal2-container) button:where(.swal2-styled) { border-radius: var(--gb-radio-control); font-weight: 600; font-size: 0.95rem; }
-div:where(.swal2-container) :is(.swal2-input, .swal2-textarea, .swal2-select) {
-  border: 1px solid var(--gb-border);
-  border-radius: var(--gb-radio-control);
-  background: var(--gb-surface);
-  color: var(--gb-text-primary);
-  font-size: 0.95rem;
-}

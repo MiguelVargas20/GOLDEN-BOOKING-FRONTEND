@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Row, Col, Form, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsPersonCircle } from "react-icons/bs";
 import { useAuth } from "../../../shared/context/AuthContext";
 import { actualizarMiPerfil } from "../api/UserApi";

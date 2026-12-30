@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, Button, Badge, Form } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { listarMensajes, marcarMensajeLeido, responderMensaje } from "../api/ContactoApi";
 import Paginador from "../../../shared/components/reservas/Paginador";
 import { fechaHora } from "../../../shared/utils/formato";
@@ -57,7 +57,7 @@ export default function AdminMensajes() {
         prev.map((m) => (m.id === id ? { ...m, leido: actualizado.leido } : m))
       );
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message || "No se pudo actualizar el estado.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message || "No se pudo actualizar el estado.", icon: "error" });
     }
   };
 
@@ -73,7 +73,7 @@ export default function AdminMensajes() {
 
   const handleEnviarRespuesta = async (id) => {
     if (!textoRespuesta.trim()) {
-      Swal.fire({ title: "Escribe algo primero", icon: "warning", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Escribe algo primero", icon: "warning" });
       return;
     }
     setEnviandoRespuesta(true);
@@ -90,7 +90,7 @@ export default function AdminMensajes() {
         showConfirmButton: false,
       });
     } catch (err) {
-      Swal.fire({ title: "No se pudo enviar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo enviar", text: err.message, icon: "error" });
     } finally {
       setEnviandoRespuesta(false);
     }

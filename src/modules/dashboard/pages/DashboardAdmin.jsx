@@ -6,7 +6,7 @@ import { obtenerDashboard } from "../api/DashboardApi";
 import { confirmarReservaDeporte, cancelarReservaDeporte } from "../../reservasDeportivas/api/ReservaDeporteApi";
 import { confirmarReservaHotel, cancelarReservaHotel } from "../../reservasHoteleras/api/ReservaHotelApi";
 import { aprobarReserva, cancelarReserva } from "../../../shared/components/reservas/dialogosReserva";
-import { fechaHora, fecha, hora, pesos } from "../../../shared/utils/formato";
+import { hora, pesos } from "../../../shared/utils/formato";
 import { useCuentaAnimada } from "../hooks/useCuentaAnimada";
 import { diaLargo, pesosCompactos } from "../utils/fechas";
 import TarjetaKpi from "../components/TarjetaKpi";
@@ -71,24 +71,22 @@ export default function DashboardAdmin() {
   }, [cargar]);
 
   // ── Acciones sobre pendientes ─────────────────────────────
-  const detalles = (p) => ({
-    Cliente: p.cliente,
-    [p.tipo === "DEPORTE" ? "Espacio" : "Habitación"]: p.lugar,
-    Fecha: p.tipo === "DEPORTE" ? `${fechaHora(p.inicio)} – ${hora(p.fin)}` : `${fecha(p.inicio)} → ${fecha(p.fin)}`,
-    ...(p.total != null ? { Total: pesos(p.total) } : {}),
+  const ficha = (p) => ({
+    tipo: p.tipo, lugar: p.lugar, inicio: p.inicio, fin: p.fin,
+    filas: { Cliente: p.cliente }, total: p.total != null ? pesos(p.total) : null,
   });
 
   const aprobar = async (p) => {
     setProcesando(p.idReserva);
     // al aprobar/cancelar, el evento "reservas cambiaron" recarga el panel
-    await aprobarReserva(detalles(p), () =>
+    await aprobarReserva(ficha(p), () =>
       p.tipo === "DEPORTE" ? confirmarReservaDeporte(p.idReserva) : confirmarReservaHotel(p.idReserva));
     setProcesando(null);
   };
 
   const cancelar = async (p) => {
     setProcesando(p.idReserva);
-    await cancelarReserva(detalles(p), (motivo) =>
+    await cancelarReserva(ficha(p), (motivo) =>
       p.tipo === "DEPORTE" ? cancelarReservaDeporte(p.idReserva, motivo) : cancelarReservaHotel(p.idReserva, motivo), true);
     setProcesando(null);
   };

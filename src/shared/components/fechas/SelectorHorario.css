@@ -17,7 +17,8 @@
 .sh-hora:disabled { cursor: not-allowed; opacity: 0.4; text-decoration: line-through; }
 .sh-hora.ocupada:disabled { opacity: 1; background: var(--gb-status-danger-bg, #fde8e8); color: var(--gb-status-danger-text, #c53030); border-color: transparent; }
 .sh-hora:focus-visible { outline: 2px solid var(--gb-primary); outline-offset: 2px; }
-.sh-resumen { margin: 6px 0 0; font-size: 0.9rem; color: var(--gb-text-muted); text-transform: capitalize; }
+.sh-resumen { margin: 6px 0 0; font-size: 0.9rem; color: var(--gb-text-muted); }
+.sh-resumen::first-letter { text-transform: uppercase; }
 .sh-resumen strong { color: var(--gb-primary-text); }
 .sh-leyenda { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--gb-text-muted); margin-top: 4px; }
 .sh-hora.muestra { display: inline-block; width: 14px; height: 14px; padding: 0; border-radius: 4px; cursor: default; margin-left: 6px; }

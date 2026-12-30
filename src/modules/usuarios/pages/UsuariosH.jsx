@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsPencil, BsPersonPlus, BsTrash } from "react-icons/bs";
 import { listarUsuarios, eliminarUsuario } from "../api/UserApi";
 import Paginador from "../../../shared/components/reservas/Paginador";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
 import { EsqueletoFilas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
@@ -39,17 +38,17 @@ export default function UsuariosH() {
   const eliminar = async (u) => {
     const { isConfirmed } = await Swal.fire({
       title: "¿Eliminar usuario?",
-      html: `Se eliminará permanentemente a <strong>${escapeHtml(`${u.nombre} ${u.apellido}`)}</strong>. Esta acción no se puede deshacer.`,
-      icon: "warning", showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Cancelar",
-      confirmButtonColor: "#e53e3e", cancelButtonColor: "#6c757d",
+      contenido: <>Se eliminará permanentemente a <strong>{u.nombre} {u.apellido}</strong>. Esta acción no se puede deshacer.</>,
+      icono: BsTrash, showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Cancelar",
+      tono: "peligro",
     });
     if (!isConfirmed) return;
     try {
       await eliminarUsuario(u.id);
-      await Swal.fire({ title: "Usuario eliminado", icon: "success", timer: 1500, showConfirmButton: false });
+      Swal.fire({ title: "Usuario eliminado", icon: "success", timer: 1500, showConfirmButton: false });
       cargar(usuarios.length === 1 && pagina.actual > 0 ? pagina.actual - 1 : pagina.actual);
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message || "No se pudo eliminar el usuario.", icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message || "No se pudo eliminar el usuario.", icon: "error" });
     }
   };
 

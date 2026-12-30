@@ -3,7 +3,7 @@ import { Dropdown, Nav, Navbar, NavDropdown } from "react-bootstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BiBell } from "react-icons/bi";
 import { BsBoxArrowRight, BsChatDots, BsChevronDown, BsMoonStarsFill, BsPerson, BsSun } from "react-icons/bs";
-import Swal from "sweetalert2";
+import Swal from "../utils/alertas";
 import logo from "../../assets/LOGO.png";
 import styles from "../styles/Navbar.module.css";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -108,12 +108,10 @@ export default function ComponentNavbar() {
     const { isConfirmed } = await Swal.fire({
       title: "¿Cerrar sesión?",
       text: "Tendrás que volver a ingresar.",
-      icon: "question",
+      icono: BsBoxArrowRight,
       showCancelButton: true,
       confirmButtonText: "Sí, salir",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#f38d1e",
-      cancelButtonColor: "#6c757d",
     });
     if (!isConfirmed) return;
     await logout();

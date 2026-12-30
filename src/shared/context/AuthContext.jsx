@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useRef, useEffect } from "react";
-import Swal from "sweetalert2";
+import Swal from "../utils/alertas";
 import { entrarDemo, loginUsuario, registrarUsuario, refrescarToken } from "../../modules/auth/api/authService";
 import { API_URL, EVENTO_SESION_INVALIDA } from "../api/apiUtils";
 
@@ -74,14 +74,13 @@ export const AuthProvider = ({ children }) => {
                     } catch {
                         // El refresh token también expiró (o no existe) — ahí sí avisamos.
                         Swal.fire({
-                            title: '⏰ Sesión por expirar',
-                            text: 'Tu sesión expira en 5 minutes. Guarda tu trabajo.',
+                            title: 'Sesión por expirar',
+                            text: 'Tu sesión expira en 5 minutos. Guarda tu trabajo.',
                             icon: 'warning',
                             toast: true,
                             position: 'top-end',
                             showConfirmButton: true,
                             confirmButtonText: 'Entendido',
-                            confirmButtonColor: '#f38d1e',
                             timer: 60000,
                             timerProgressBar: true,
                         });
@@ -96,7 +95,6 @@ export const AuthProvider = ({ children }) => {
                     text: 'Tu sesión ha terminado. Por favor inicia sesión nuevamente.',
                     icon: 'info',
                     confirmButtonText: 'Ir al login',
-                    confirmButtonColor: '#f38d1e',
                     allowOutsideClick: false, 
                 });
                 logout();
@@ -237,7 +235,6 @@ export const AuthProvider = ({ children }) => {
                 text: evento.detail?.mensaje || "Tu sesión ya no es válida. Inicia sesión de nuevo.",
                 icon: "info",
                 confirmButtonText: "Entendido",
-                confirmButtonColor: "#f38d1e",
             });
             avisandoRef.current = false;
         };

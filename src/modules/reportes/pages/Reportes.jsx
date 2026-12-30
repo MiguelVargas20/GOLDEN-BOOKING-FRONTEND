@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Form, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { BsFileEarmarkExcel, BsFileEarmarkPdf, BsArrowRepeat } from "react-icons/bs";
 import { obtenerReporte, descargarReporte } from "../api/ReporteApi";
 import EstadoReservaBadge from "../../../shared/components/reservas/EstadoReservaBadge";
@@ -82,7 +82,7 @@ export default function Reportes() {
     try {
       await descargarReporte(formato, reporte.desde, reporte.hasta);
     } catch (err) {
-      Swal.fire({ title: "No se pudo descargar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo descargar", text: err.message, icon: "error" });
     } finally {
       setDescargando(null);
     }

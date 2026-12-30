@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../utils/alertas";
 import { BsCalendar2Week, BsStar, BsEye } from "react-icons/bs";
 import EstadoReservaBadge from "./EstadoReservaBadge";
 import ModalReprogramar from "./ModalReprogramar";
@@ -33,7 +33,7 @@ const MENSAJE_ESTADO = {
  */
 export default function ListaMisReservas({
   titulo, resaltado, categoria, cargar, cancelar, reprogramar, datosReprogramacion, actualizarMiembros,
-  obtenerId, columnas, detalles, textoVacio, accionesExtra,
+  obtenerId, columnas, ficha, textoVacio, accionesExtra,
 }) {
   const { user } = useAuth();
   const [viendo, setViendo] = useState(null);
@@ -66,9 +66,8 @@ export default function ListaMisReservas({
 
   const guardarReprogramacion = async (inicio, fin) => {
     await reprogramar(reprogramando.id, inicio, fin);
-    setReprogramando(null);
     avisarReservasCambiaron();
-    await Swal.fire({ title: "Fecha actualizada", text: "Te enviamos un correo con los nuevos datos.", icon: "success", timer: 2200, showConfirmButton: false });
+    Swal.fire({ title: "Fecha actualizada", text: "Te enviamos un correo con los nuevos datos.", icon: "success", timer: 2200, showConfirmButton: false });
     obtener();
   };
 
@@ -76,12 +75,11 @@ export default function ListaMisReservas({
     const id = obtenerId(calificando);
     await calificarReserva(categoria, id, puntuacion, comentario);
     setCalificaciones((c) => ({ ...c, [id]: puntuacion }));
-    setCalificando(null);
     Swal.fire({ title: "¡Gracias por calificar!", icon: "success", timer: 1800, showConfirmButton: false });
   };
 
   const handleCancelar = async (reserva) => {
-    const cancelada = await cancelarReserva(detalles(reserva), (motivo) => cancelar(obtenerId(reserva), motivo), false);
+    const cancelada = await cancelarReserva(ficha(reserva), (motivo) => cancelar(obtenerId(reserva), motivo), false);
     if (cancelada) obtener();
   };
 
@@ -179,7 +177,7 @@ export default function ListaMisReservas({
         <ModalReprogramar reserva={reprogramando} onCerrar={() => setReprogramando(null)} onGuardar={guardarReprogramacion} />
       )}
       {viendo && (
-        <ModalDetalleReserva titulo="Detalle de la reserva" reserva={viendo} filas={detalles(viendo)}
+        <ModalDetalleReserva reserva={viendo} ficha={ficha(viendo)}
           docTitular={user?.documento?.numero} onCerrar={() => setViendo(null)}
           onGuardarMiembros={actualizarMiembros ? async (miembros) => {
             const actualizada = await actualizarMiembros(obtenerId(viendo), miembros);

@@ -6,7 +6,7 @@
 
 /* ── Campo ── */
 .gb-fecha { position: relative; display: flex; align-items: center; }
-.gb-fecha > div { width: 100%; }  /* contenedor que crea react-datepicker */
+.gb-fecha > .react-datepicker-wrapper { flex: none; width: 100%; } /* no se encoge al abrir el calendario */
 .gb-fecha-icono { position: absolute; left: 12px; color: var(--gb-text-muted); pointer-events: none; z-index: 1; }
 .gb-fecha-input {
   padding-left: 38px !important; height: 44px; border-radius: 10px !important;

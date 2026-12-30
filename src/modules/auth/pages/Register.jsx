@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
 import LayoutAuth from "../components/LayoutAuth";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { IoEyeSharp } from "react-icons/io5";
 import { FaEyeSlash } from "react-icons/fa";
 import { registerSchema } from "../schemas/RegisterSchema";
@@ -59,7 +59,6 @@ export default function Register() {
         icon: "success",
         title: "¡Cuenta creada!",
         text: "Te enviamos un correo para verificar tu cuenta. Revisa tu bandeja (y la de spam) antes de iniciar sesión.",
-        confirmButtonColor: "#f38d1e",
       });
       navigate("/login");
     } catch (err) {

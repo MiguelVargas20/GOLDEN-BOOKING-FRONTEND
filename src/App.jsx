@@ -11,6 +11,7 @@ import LoadingSpinner from './shared/components/LoadingSpinner.jsx';
 import { useAuth } from './shared/context/AuthContext.jsx';
 import { useRutaVisible } from './shared/layout/useRutaVisible.js';
 import { perezosa, precargar } from './shared/utils/perezosa.js';
+import { cargarAlertas } from "./shared/utils/alertas";
 
 // 3. VISTAS / PÁGINAS DEL SISTEMA
 // Se descargan aparte: la primera carga trae solo el login y lo común. Las demás
@@ -288,7 +289,7 @@ function Pantallas() {
     const pantalla = useRoutes(RUTAS, visible);
     const quien = !user ? 'publica' : isAdmin() ? 'admin' : 'cliente';
 
-    useEffect(() => precargar(PRECARGA[quien]), [quien]);
+    useEffect(() => precargar([{ cargar: cargarAlertas }, ...PRECARGA[quien]]), [quien]);
 
     return (
         <>

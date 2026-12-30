@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Form, Row, Col, Spinner } from "react-bootstrap";
-import Swal from "sweetalert2";
-import { BsSearch, BsPlusLg, BsCheck2Circle, BsTrash, BsReceipt, BsAward } from "react-icons/bs";
+import Swal from "../../../shared/utils/alertas";
+import { BsSearch, BsPlusLg, BsCheck2Circle, BsTrash, BsReceipt, BsAward, BsCashCoin } from "react-icons/bs";
 import {
   obtenerCuentaCliente, registrarCargo, pagarCargo, pagarPendientesCliente, eliminarCargo, listarCargosPendientes,
 } from "../api/CargoApi";
 import { CATEGORIAS_CARGO, CONSUMOS_RAPIDOS } from "../utils";
 import { NOMBRE_MEMBRESIA } from "../../membresias/hooks/useMiMembresia";
 import { fechaHora, pesos } from "../../../shared/utils/formato";
-import { escapeHtml } from "../../../shared/utils/escapeHtml";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -80,8 +79,8 @@ export default function GestionCargos() {
 
   const cobrar = async (titulo, detalle, opciones) => {
     const { isConfirmed } = await Swal.fire({
-      title: titulo, html: detalle, icon: "question", showCancelButton: true,
-      confirmButtonText: "Sí, registrar pago", cancelButtonText: "Volver", confirmButtonColor: "#38a169",
+      title: titulo, contenido: detalle, icono: BsCashCoin, showCancelButton: true,
+      confirmButtonText: "Sí, registrar pago", cancelButtonText: "Volver", tono: "exito",
     });
     if (!isConfirmed) return;
     try {
@@ -90,15 +89,15 @@ export default function GestionCargos() {
       consultar(cuenta.docUsuario);
       cargarPendientes();
     } catch (err) {
-      Swal.fire({ title: "No se pudo cobrar", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "No se pudo cobrar", text: err.message, icon: "error" });
     }
   };
 
   const accionCargo = async (c, tipo) => {
     if (tipo === "eliminar") {
       const { isConfirmed } = await Swal.fire({
-        title: "¿Eliminar este consumo?", html: `<strong>${escapeHtml(c.concepto)}</strong> · ${pesos(c.total)}`,
-        icon: "warning", showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Volver", confirmButtonColor: "#e53e3e",
+        title: "¿Eliminar este consumo?", contenido: <><strong>{c.concepto}</strong> · {pesos(c.total)}</>,
+        icono: BsTrash, showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Volver", tono: "peligro",
       });
       if (!isConfirmed) return;
     }
@@ -107,7 +106,7 @@ export default function GestionCargos() {
       consultar(cuenta.docUsuario);
       cargarPendientes();
     } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error", confirmButtonColor: "#f38d1e" });
+      Swal.fire({ title: "Error", text: err.message, icon: "error" });
     }
   };
 
@@ -208,7 +207,7 @@ export default function GestionCargos() {
                 <div className="d-flex flex-wrap gap-2">
                   {cuenta.destinos.filter((d) => d.idReserva && porReserva(d.idReserva).length).map((d) => (
                     <button key={d.idReserva} type="button" className="btn-gb btn-gb-neutral btn-gb-sm"
-                      onClick={() => cobrar("¿Cobrar al hacer el check-out?", `${escapeHtml(d.descripcion)}<br><strong>${pesos(porReserva(d.idReserva).reduce((s, c) => s + c.total, 0))}</strong>`, { idReserva: d.idReserva })}>
+                      onClick={() => cobrar("¿Cobrar al hacer el check-out?", <>{d.descripcion}<br /><strong>{pesos(porReserva(d.idReserva).reduce((s, c) => s + c.total, 0))}</strong></>, { idReserva: d.idReserva })}>
                       <BsCheck2Circle /> Cobrar {d.destino === "RESERVA_HOTEL" ? "check-out" : "reserva"}
                     </button>
                   ))}
@@ -220,7 +219,7 @@ export default function GestionCargos() {
                   )}
                   {pendientesCliente.length > 0 && (
                     <button type="button" className="btn-gb btn-gb-primary btn-gb-sm"
-                      onClick={() => cobrar("¿Cobrar todo lo pendiente?", `<strong>${pesos(cuenta.totalPendiente)}</strong>`, {})}>
+                      onClick={() => cobrar("¿Cobrar todo lo pendiente?", <strong>{pesos(cuenta.totalPendiente)}</strong>, {})}>
                       Cobrar todo
                     </button>
                   )}

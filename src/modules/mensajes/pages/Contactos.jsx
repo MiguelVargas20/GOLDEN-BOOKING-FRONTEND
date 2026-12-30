@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Row, Col, Form, Spinner } from "react-bootstrap";
 import { BsInbox, BsChatDots, BsGeoAlt, BsEnvelope, BsTelephone } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from "../../../shared/utils/alertas";
 import { enviarMensaje } from "../api/ContactoApi";
 import { useAuth } from "../../../shared/context/AuthContext";
 import '../../../shared/styles/PanelAdmin.css';
@@ -31,23 +31,23 @@ export default function Contactos() {
         e.preventDefault();
 
         if (!formData.nombre.trim() || !formData.correo.trim() || !formData.contenido.trim()) {
-            Swal.fire({ title: "Campos requeridos", text: "Completa nombre, correo y mensaje.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Campos requeridos", text: "Completa nombre, correo y mensaje.", icon: "warning" });
             return;
         }
         const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.correo);
         if (!correoValido) {
-            Swal.fire({ title: "Correo inválido", text: "Ingresa un correo electrónico válido.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Correo inválido", text: "Ingresa un correo electrónico válido.", icon: "warning" });
             return;
         }
         if (formData.contenido.trim().length < 5) {
-            Swal.fire({ title: "Mensaje muy corto", text: "Cuéntanos un poco más en tu mensaje.", icon: "warning", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Mensaje muy corto", text: "Cuéntanos un poco más en tu mensaje.", icon: "warning" });
             return;
         }
 
         setEnviando(true);
         try {
             await enviarMensaje(formData);
-            await Swal.fire({
+            Swal.fire({
                 title: "¡Mensaje enviado!",
                 text: "Gracias por escribirnos, te responderemos pronto.",
                 icon: "success",
@@ -56,7 +56,7 @@ export default function Contactos() {
             });
             setFormData({ nombre: user?.nombreCompleto || "", correo: user?.email || "", contenido: "" });
         } catch (err) {
-            Swal.fire({ title: "Error", text: err.message || "No se pudo enviar el mensaje.", icon: "error", confirmButtonColor: "#f38d1e" });
+            Swal.fire({ title: "Error", text: err.message || "No se pudo enviar el mensaje.", icon: "error" });
         } finally {
             setEnviando(false);
         }

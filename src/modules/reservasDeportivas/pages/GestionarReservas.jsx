@@ -79,11 +79,9 @@ export default function GestionarReservas() {
       })}
       obtenerId={(r) => r.idD}
       columnas={columnas}
-      detalles={(r) => ({
-        Cliente: r.nombreCliente || r.docUsuario,
-        Espacio: r.tCancha,
-        Fecha: `${fecha(r.fInicioReserva)} · ${hora(r.fInicioReserva)} – ${hora(r.fFinReserva)}`,
-        Total: pesos(r.pr),
+      ficha={(r) => ({
+        tipo: "DEPORTE", lugar: r.tCancha, inicio: r.fInicioReserva, fin: r.fFinReserva,
+        filas: { Cliente: r.nombreCliente || r.docUsuario }, total: pesos(r.pr),
       })}
       textoBusqueda={(r) => [r.nombreCliente, r.correoCliente, r.docUsuario, r.tCancha].join(" ")}
       accionesExtra={

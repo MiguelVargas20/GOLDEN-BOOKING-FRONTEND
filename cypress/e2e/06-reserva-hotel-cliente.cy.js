@@ -51,7 +51,7 @@ describe("Reserva hotelera (cliente)", () => {
       fCheckOut: `${salida}T00:00:00`,
     });
     cy.dialogoDice("¡Solicitud enviada!");
-    cy.confirmarDialogo("OK");
+    cy.confirmarDialogo("Entendido");
 
     cy.location("pathname").should("eq", ROUTES.misReservasHotel);
     cy.wait("@mias");
