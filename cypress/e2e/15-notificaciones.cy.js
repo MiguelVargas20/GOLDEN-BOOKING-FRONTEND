@@ -51,6 +51,6 @@ describe("Notificaciones del cliente (campana)", () => {
     cy.simularApiBase("admin");
     cy.visitarComo("admin", ROUTES.contactos);
     cy.get("button[aria-label='Notificaciones']").should("not.exist");
-    cy.get("[title='Bandeja de mensajes']").should("be.visible");
+    cy.get("[title='Mensajes']").should("be.visible");
   });
 });
