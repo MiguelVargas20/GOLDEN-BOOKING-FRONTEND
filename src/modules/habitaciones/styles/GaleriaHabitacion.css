@@ -14,5 +14,5 @@
   aspect-ratio: 4 / 3; border-radius: 12px; border: 2px dashed var(--gb-border); background: transparent; color: var(--gb-text-muted);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.8rem; font-weight: 600;
 }
-.gal-agregar:hover:not(:disabled) { border-color: var(--gb-primary); color: var(--gb-primary); }
-.gal-ayuda { display: block; margin-top: 8px; color: var(--gb-text-muted); font-size: 0.75rem; }
+.gal-agregar:hover:not(:disabled) { border-color: var(--gb-primary); color: var(--gb-primary-text); }
+.gal-ayuda { display: block; margin-top: 8px; color: var(--gb-text-muted); font-size: 0.8rem; }

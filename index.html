@@ -1,16 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
-    <meta charset="UTF-8" />   
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <style>
-@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap');
-</style>
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GOLDENBOOKING</title>
-    <style>
-@import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
-</style>
+    <title>Golden Booking</title>
+    <meta name="description" content="Reserva canchas, habitaciones y eventos del Club Valle Dorado en un solo lugar." />
+    <meta name="theme-color" content="#fcfaf7" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Vista previa al compartir el enlace -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Golden Booking · Club Valle Dorado" />
+    <meta property="og:description" content="Reserva canchas, habitaciones y eventos del club en un solo lugar." />
+    <meta property="og:locale" content="es_CO" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600;700&display=swap" />
+
+    <!-- Aplica el tema guardado antes de pintar: evita el destello blanco en modo oscuro -->
+    <script>
+      (function () {
+        var guardado = null;
+        try { guardado = localStorage.getItem('theme'); } catch { /* almacenamiento bloqueado */ }
+        var oscuro = guardado ? guardado === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-bs-theme', oscuro ? 'dark' : 'light');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

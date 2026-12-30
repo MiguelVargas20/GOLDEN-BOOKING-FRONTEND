@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Spinner } from "react-bootstrap";
 import { BsChevronLeft, BsChevronRight } from "react-icons/bs";
 import { obtenerCalendarioSemana } from "../api/CalendarioApi";
 import { aFecha, aTextoFecha } from "../../../shared/utils/fechas";
 import { hora } from "../../../shared/utils/formato";
+import { EsqueletoFilas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -47,7 +47,11 @@ export default function CalendarioOcupacion() {
     }
   }, [lunes]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => {
+    // en el siguiente tick: en desarrollo (StrictMode) no se pide dos veces
+    const primera = setTimeout(cargar, 0);
+    return () => clearTimeout(primera);
+  }, [cargar]);
 
   const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)), [lunes]);
   const hoy = aTextoFecha(new Date());
@@ -112,7 +116,7 @@ export default function CalendarioOcupacion() {
           </thead>
           <tbody>
             {cargando && !datos ? (
-              <tr><td colSpan={8} className="gb-tabla-vacia"><Spinner size="sm" /> Cargando…</td></tr>
+              <EsqueletoFilas columnas={8} />
             ) : filas.length === 0 ? (
               <tr><td colSpan={8} className="gb-tabla-vacia">No hay {vista === "habitaciones" ? "habitaciones" : "espacios"} registrados.</td></tr>
             ) : filas.map((fila) => (

@@ -20,7 +20,7 @@
   border-top: 1px solid var(--gb-border);
 }
 .dh-total span { color: var(--gb-text-muted); font-size: 0.88rem; }
-.dh-total strong { font-size: 1.4rem; color: var(--gb-primary); }
+.dh-total strong { font-size: 1.4rem; color: var(--gb-primary-text); }
 
 .gb-form .react-datepicker-wrapper { width: 100%; }
 

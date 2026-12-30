@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Spinner } from "react-bootstrap";
 import { BsCalendar4, BsArrowCounterclockwise, BsGrid, BsClock, BsPeople, BsCashCoin } from "react-icons/bs";
 import { useAuth } from "../../../shared/context/AuthContext";
 import { listarEspacios } from "../api/EspacioDeportivoApi";
@@ -8,6 +7,7 @@ import { imagenEspacio, usarImagenDeRespaldo } from "../utils/imagenEspacio";
 import { pesos } from "../../../shared/utils/formato";
 import { obtenerResumenCalificaciones } from "../../calificaciones/api/CalificacionApi";
 import { PromedioCalificacion } from "../../calificaciones/components/Estrellas";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../styles/GestionEspacios.css";
 
@@ -83,7 +83,7 @@ function ReservasDCatalogo() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       {cargando ? (
-        <div className="text-center py-5"><Spinner animation="border" style={{ color: "#f38d1e" }} /></div>
+        <EsqueletoTarjetas cantidad={8} />
       ) : visibles.length === 0 ? (
         <div className="gb-vacio"><p>No hay espacios disponibles por ahora.</p></div>
       ) : (

@@ -4,7 +4,7 @@
   display: inline-flex; align-items: center; gap: 6px;
   border: none; background: none; color: var(--gb-text-muted); font-weight: 600; padding: 0; margin-bottom: 14px;
 }
-.re-volver-recepcion:hover { color: var(--gb-primary); }
+.re-volver-recepcion:hover { color: var(--gb-primary-text); }
 
 .nr-pasos {
   display: grid;
@@ -51,7 +51,7 @@
   padding: 10px; border-radius: 12px; font-weight: 700;
   border: 1.5px solid var(--gb-border); background: var(--gb-surface); color: var(--gb-text-primary);
 }
-.nr-tipo.activo { border-color: var(--gb-primary); background: var(--gb-icon-bg); color: var(--gb-primary); }
+.nr-tipo.activo { border-color: var(--gb-primary); background: var(--gb-icon-bg); color: var(--gb-primary-text); }
 
 .nr-ayuda { font-size: 0.82rem; color: var(--gb-text-muted); margin: 0 0 14px; }
 

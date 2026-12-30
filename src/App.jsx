@@ -1,74 +1,80 @@
 // 1. LIBRERÍAS Y ESTILOS GLOBALES
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes, Navigate, useParams } from 'react-router-dom';
 
 // 2. CONTEXTOS Y COMPONENTES DE CONTROL
 import { ThemeProvider } from './shared/context/ThemeContext';
 import Layout from './shared/layout/Layout.jsx';
 import RutaProtegida from './shared/components/RutaProteccion.jsx';
+import CambioDeRuta from './shared/layout/CambioDeRuta.jsx';
+import LoadingSpinner from './shared/components/LoadingSpinner.jsx';
 
 // 3. VISTAS / PÁGINAS DEL SISTEMA
+// Se descargan cuando se abren (lazy): la primera carga trae solo el login y
+// lo común, en vez de toda la app de una vez.
 
 // Módulo: Autenticación (Públicas)
 import Login from './modules/auth/pages/Login.jsx';
-import Register from './modules/auth/pages/Register.jsx';
-import Forgot from './modules/auth/pages/Forgot.jsx';
+const Register = lazy(() => import('./modules/auth/pages/Register.jsx'));
+const Forgot = lazy(() => import('./modules/auth/pages/Forgot.jsx'));
 
 // Módulo: General / Dashboard (Privadas)
-import Inicio from './modules/home/pages/Inicio.jsx';
-import Contactos from './modules/mensajes/pages/Contactos.jsx';
+const Inicio = lazy(() => import('./modules/home/pages/Inicio.jsx'));
+const Contactos = lazy(() => import('./modules/mensajes/pages/Contactos.jsx'));
 
 // Módulo: Reservas Deportivas (Clientes / Admin)
-import ReservasD from './modules/reservasDeportivas/pages/ReservasD.jsx';
-import ReservasDCatalogo from './modules/reservasDeportivas/pages/ReservasDCatalogo.jsx';
-import ReservarEspacioD from './modules/reservasDeportivas/pages/ReservarEspacioD.jsx';
-import ReservasDSolicitadas from './modules/reservasDeportivas/pages/ReservasDSolicitadas.jsx';
-import GestionarReservas from './modules/reservasDeportivas/pages/GestionarReservas.jsx';
-import GestionEspacios from './modules/reservasDeportivas/pages/GestionEspacios.jsx';
+const ReservasD = lazy(() => import('./modules/reservasDeportivas/pages/ReservasD.jsx'));
+const ReservasDCatalogo = lazy(() => import('./modules/reservasDeportivas/pages/ReservasDCatalogo.jsx'));
+const ReservarEspacioD = lazy(() => import('./modules/reservasDeportivas/pages/ReservarEspacioD.jsx'));
+const ReservasDSolicitadas = lazy(() => import('./modules/reservasDeportivas/pages/ReservasDSolicitadas.jsx'));
+const GestionarReservas = lazy(() => import('./modules/reservasDeportivas/pages/GestionarReservas.jsx'));
+const GestionEspacios = lazy(() => import('./modules/reservasDeportivas/pages/GestionEspacios.jsx'));
 
 // Módulo: Habitaciones (catálogo y detalle para todos; gestión, creación y tipos para ADMIN)
-import CatalogoHabitaciones from './modules/habitaciones/pages/CatalogoHabitaciones.jsx';
-import DetalleHabitacion from './modules/habitaciones/pages/DetalleHabitacion.jsx';
-import GestionHabitaciones from './modules/habitaciones/pages/GestionHabitaciones.jsx';
-import CrearHabitacion from './modules/habitaciones/pages/CrearHabitacion.jsx';
-import TiposHabitacion from './modules/habitaciones/pages/TiposHabitacion.jsx';
+const CatalogoHabitaciones = lazy(() => import('./modules/habitaciones/pages/CatalogoHabitaciones.jsx'));
+const DetalleHabitacion = lazy(() => import('./modules/habitaciones/pages/DetalleHabitacion.jsx'));
+const GestionHabitaciones = lazy(() => import('./modules/habitaciones/pages/GestionHabitaciones.jsx'));
+const CrearHabitacion = lazy(() => import('./modules/habitaciones/pages/CrearHabitacion.jsx'));
+const TiposHabitacion = lazy(() => import('./modules/habitaciones/pages/TiposHabitacion.jsx'));
 
 // Módulo: Reservas Hoteleras (solo reservas: las del cliente y la gestión del ADMIN)
-import MisReservasHotel from './modules/reservasHoteleras/pages/MisReservasHotel.jsx';
-import GestionarReservasHotel from './modules/reservasHoteleras/pages/GestionarReservasHotel.jsx';
+const MisReservasHotel = lazy(() => import('./modules/reservasHoteleras/pages/MisReservasHotel.jsx'));
+const GestionarReservasHotel = lazy(() => import('./modules/reservasHoteleras/pages/GestionarReservasHotel.jsx'));
 
 // Módulo: Recepción (ADMIN reserva a nombre de un cliente)
-import NuevaReservaCliente from './modules/recepcion/pages/NuevaReservaCliente.jsx';
+const NuevaReservaCliente = lazy(() => import('./modules/recepcion/pages/NuevaReservaCliente.jsx'));
 
 
 // Módulo: Gestión de Usuarios (Exclusivo ADMIN)
-import UsuariosH from './modules/usuarios/pages/UsuariosH.jsx';
-import UsuariosE from './modules/usuarios/pages/UsuariosE.jsx';
-import UsuariosC from './modules/usuarios/pages/UsuariosC.jsx';
-import MiPerfil from './modules/usuarios/pages/MiPerfil.jsx';
+const UsuariosH = lazy(() => import('./modules/usuarios/pages/UsuariosH.jsx'));
+const UsuariosE = lazy(() => import('./modules/usuarios/pages/UsuariosE.jsx'));
+const UsuariosC = lazy(() => import('./modules/usuarios/pages/UsuariosC.jsx'));
+const MiPerfil = lazy(() => import('./modules/usuarios/pages/MiPerfil.jsx'));
 
 // Módulo: Calendario de ocupación y reportes (Exclusivo ADMIN)
-import CalendarioOcupacion from './modules/calendario/pages/CalendarioOcupacion.jsx';
-import Reportes from './modules/reportes/pages/Reportes.jsx';
+const CalendarioOcupacion = lazy(() => import('./modules/calendario/pages/CalendarioOcupacion.jsx'));
+const Reportes = lazy(() => import('./modules/reportes/pages/Reportes.jsx'));
 
 // Módulo: Consumos (cargos a la reserva o a la cuenta de socio), eventos y socios
-import GestionCargos from './modules/cargos/pages/GestionCargos.jsx';
-import MiCuenta from './modules/cargos/pages/MiCuenta.jsx';
-import EventosCliente from './modules/eventos/pages/EventosCliente.jsx';
-import GestionEventos from './modules/eventos/pages/GestionEventos.jsx';
-import PanelSocios from './modules/membresias/pages/PanelSocios.jsx';
+const GestionCargos = lazy(() => import('./modules/cargos/pages/GestionCargos.jsx'));
+const MiCuenta = lazy(() => import('./modules/cargos/pages/MiCuenta.jsx'));
+const EventosCliente = lazy(() => import('./modules/eventos/pages/EventosCliente.jsx'));
+const GestionEventos = lazy(() => import('./modules/eventos/pages/GestionEventos.jsx'));
+const PanelSocios = lazy(() => import('./modules/membresias/pages/PanelSocios.jsx'));
 
 // Módulo: Mensajes (Exclusivo ADMIN)
-import  AdminMensajes  from "./modules/mensajes/pages/AdminMensajes.jsx";
+const AdminMensajes = lazy(() => import('./modules/mensajes/pages/AdminMensajes.jsx'));
 
 // Módulo: Mensajes (Usuario normal — ve sus propios mensajes y respuestas del admin)
-import MisMensajes from './modules/mensajes/pages/MisMensajes.jsx';
+const MisMensajes = lazy(() => import('./modules/mensajes/pages/MisMensajes.jsx'));
 
 // Módulo: Verificación de cuenta (Público)
-import VerificarCuenta from './modules/auth/pages/VerificarCuenta.jsx';
+const VerificarCuenta = lazy(() => import('./modules/auth/pages/VerificarCuenta.jsx'));
 
 // Módulo: Restablecimiento de contraseña (Público)
-import RestablecerPassword from './modules/auth/pages/RestablecerPassword.jsx';
+const RestablecerPassword = lazy(() => import('./modules/auth/pages/RestablecerPassword.jsx'));
 
+const NoEncontrada = lazy(() => import('./modules/home/pages/NoEncontrada.jsx'));
 
 /**
  * Componente Principal de la Aplicación (App)
@@ -85,6 +91,8 @@ export default function App() {
     return (
         <ThemeProvider>
             <BrowserRouter>
+                <CambioDeRuta />
+                <Suspense fallback={<LoadingSpinner />}>
                 <Routes>
                     
                     {/* =========================================================
@@ -251,7 +259,11 @@ export default function App() {
                         } />
 
                     </Route>
+
+                    {/* Cualquier otra dirección */}
+                    <Route path="*" element={<NoEncontrada />} />
                 </Routes>
+                </Suspense>
             </BrowserRouter>
         </ThemeProvider>
     );

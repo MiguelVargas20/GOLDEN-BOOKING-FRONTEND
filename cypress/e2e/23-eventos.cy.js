@@ -8,7 +8,7 @@ describe("Eventos del club", () => {
       body: [evento(), evento({ id: "ev2", titulo: "Festival de verano", categoria: "FESTIVAL", nuevo: false, precio: 25000 })],
     });
     cy.visitarComo("cliente", ROUTES.home);
-    cy.contains("h2", "PRÓXIMOS EVENTOS").should("be.visible");
+    cy.contains("h2", "Próximos eventos").should("be.visible");
     cy.contains(".ev-card", "Noche de salsa").should("contain", "Baile").and("contain", "Entrada libre").find(".ev-nuevo").should("exist");
     cy.contains(".ev-card", "Festival de verano").should("contain", "25.000").find(".ev-nuevo").should("not.exist");
     cy.contains("a", "Ver todos los eventos").click();
@@ -18,8 +18,8 @@ describe("Eventos del club", () => {
   it("sin eventos publicados la sección no aparece", () => {
     cy.simularApiBase("cliente");
     cy.visitarComo("cliente", ROUTES.home);
-    cy.contains("h2", "RESERVAS ESPACIOS").should("be.visible");
-    cy.contains("PRÓXIMOS EVENTOS").should("not.exist");
+    cy.contains("h2", "Espacios para reservar").should("be.visible");
+    cy.contains("Próximos eventos").should("not.exist");
   });
 
   it("la agenda del cliente filtra por categoría", () => {

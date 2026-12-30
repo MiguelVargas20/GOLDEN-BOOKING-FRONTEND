@@ -1,20 +1,62 @@
-/* Reportes de reservas e ingresos */
-.rp-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 1.25rem; }
+/* Reportes de reservas e ingresos (gráfico, tarjetas y ranking: Dashboard.css) */
+.rp-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 20px; }
 .rp-campo { min-width: 160px; flex: 0 1 190px; }
-.rp-rapidos { flex-basis: 100%; margin: 0; }
+.rp-rapidos { margin: 0 0 0 auto; align-self: center; }
 
-.rp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 1.25rem; }
+.rp-resultado { transition: opacity 0.25s; }
+.rp-resultado.cargando { opacity: 0.55; }
+
+/* ── Cifras ── */
+.rp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .rp-kpi {
-  display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px;
-  background: var(--gb-surface); border: 1px solid var(--gb-border);
+  display: grid; align-content: start; gap: 2px; padding: 18px 20px; border-radius: var(--gb-radio);
+  background: var(--gb-surface); border: 1px solid var(--gb-border); box-shadow: var(--gb-sombra);
 }
-.rp-kpi span { font-size: 0.78rem; color: var(--gb-text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
-.rp-kpi strong { font-size: 1.35rem; color: var(--gb-text-primary); }
-.rp-kpi small { font-size: 0.78rem; color: var(--gb-text-muted); }
+.rp-kpi span { font-size: 0.9rem; font-weight: 500; color: var(--gb-text-muted); }
+.rp-kpi strong { font-size: 1.7rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--gb-item-title); }
+.rp-kpi small { font-size: 0.83rem; color: var(--gb-text-muted); }
 .rp-kpi.destacado { border-color: var(--gb-primary); background: var(--gb-icon-bg); }
-.rp-kpi.destacado strong { color: var(--gb-primary); }
+.rp-kpi.destacado :is(span, small) { color: var(--gb-text-primary); }
 
+/* ── Gráficos ── */
+.rp-graficos { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 18px; margin-bottom: 18px; align-items: stretch; }
+.rp-graficos .db-tarjeta h2 { margin-bottom: 14px; }
+.rp-lateral { display: grid; gap: 18px; min-width: 0; }
+
+.rp-lugar { display: flex; justify-content: space-between; gap: 12px; font-size: 0.86rem; color: var(--gb-text-primary); }
+.rp-lugar b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rp-lugar-barra { width: var(--ancho); height: 8px; }
+.rp-lugar-barra.hotel { background: var(--db-serie-hotel); }
+
+.rp-estados-barra { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+.rp-estados-barra span { flex-basis: 0; }
+.rp-estados-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.88rem; color: var(--gb-text-primary); }
+.rp-estados-lista li { display: flex; align-items: center; gap: 8px; }
+.rp-estados-lista i { width: 10px; height: 10px; border-radius: 3px; }
+.rp-estados-lista b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-estados-lista small { width: 40px; text-align: right; color: var(--gb-text-muted); font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+.rp-estado-confirmada { background: #2f9e55; }
+.rp-estado-finalizada { background: #8d837a; }
+.rp-estado-pendiente { background: #f0a12b; }
+.rp-estado-cancelada { background: #d64136; }
+
+.rp-esqueleto-kpi { height: 112px; border-radius: var(--gb-radio); }
+.rp-esqueleto-grafico { height: 360px; border-radius: var(--gb-radio); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rp-estados-barra { transform-origin: left; animation: gb-crecer-x 0.8s var(--gb-curva) 0.3s backwards; }
+}
+
+@media (max-width: 1100px) {
+  .rp-graficos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767.98px) {
+  .rp-rapidos { margin: 0; flex-basis: 100%; }
+}
 @media (max-width: 576px) {
-  .rp-campo { flex: 1 1 140px; }
+  .rp-campo { flex: 1 1 140px; min-width: 0; }
   .rp-filtros .btn-gb { width: 100%; justify-content: center; }
+  .rp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rp-kpi { padding: 14px; }
+  .rp-kpi strong { font-size: 1.15rem; }
 }

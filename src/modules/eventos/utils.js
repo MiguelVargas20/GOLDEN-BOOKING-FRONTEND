@@ -1,5 +1,5 @@
 import { API_URL } from "../../shared/api/apiUtils";
-import imgFestival from "../../assets/carrusel3.jpg";
+import imgFestival from "../../assets/carrusel3.webp";
 
 export const CATEGORIAS_EVENTO = {
   BAILE: "Baile",

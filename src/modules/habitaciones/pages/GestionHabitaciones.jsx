@@ -12,6 +12,7 @@ import Paginador from "../../../shared/components/reservas/Paginador";
 import GaleriaHabitacion from "../components/GaleriaHabitacion";
 import { datosTipo } from "../utils/tipoHabitacion";
 import { imagenHabitacion, usarImagenDeRespaldoHabitacion } from "../utils/imagenHabitacion";
+import { EsqueletoFilas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../styles/GestionHabitaciones.css";
@@ -161,7 +162,7 @@ export default function GestionHabitaciones() {
           </thead>
           <tbody>
             {cargando ? (
-              <tr><td colSpan={6} className="gb-tabla-vacia"><Spinner size="sm" /> Cargando…</td></tr>
+              <EsqueletoFilas columnas={6} />
             ) : habitaciones.length === 0 ? (
               <tr><td colSpan={6} className="gb-tabla-vacia">No hay habitaciones registradas.</td></tr>
             ) : habitaciones.map((hab) => {

@@ -39,7 +39,7 @@ describe("Inicio de sesión", () => {
     cy.wait("@login").its("request.body").should("deep.equal", { username: "admin", password: "MiClaveSegura123!" });
     cy.location("pathname").should("eq", ROUTES.home);
     cy.contains("Ana Admin").should("be.visible");
-    cy.contains("ADMIN").should("be.visible");
+    cy.contains("Administrador").should("be.visible");
   });
 
   it("muestra y oculta la contraseña", () => {

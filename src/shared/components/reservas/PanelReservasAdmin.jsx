@@ -10,6 +10,7 @@ import ModalDetalleReserva from "./ModalDetalleReserva";
 import { aprobarReserva, cancelarReserva } from "./dialogosReserva";
 import { verHistorial } from "./historialReserva";
 import { EVENTO_RESERVAS_CAMBIARON, avisarReservasCambiaron } from "../../hooks/eventosReservas";
+import { EsqueletoFilas } from "../Esqueleto";
 import "../../styles/PanelAdmin.css";
 import "../../styles/BotonesCompartidos.css";
 
@@ -79,7 +80,11 @@ export default function PanelReservasAdmin({
     }
   }, [listar, resumen, filtro]);
 
-  useEffect(() => { cargar(0); }, [cargar]);
+  useEffect(() => {
+    // en el siguiente tick: en desarrollo (StrictMode) no se pide dos veces
+    const primera = setTimeout(cargar, 0);
+    return () => clearTimeout(primera);
+  }, [cargar]);
 
   // Aviso en vivo (un cliente creó o canceló una reserva): recargar la página
   // actual. Los eventos sin detalle vienen de las acciones de esta misma
@@ -157,7 +162,7 @@ export default function PanelReservasAdmin({
           </thead>
           <tbody>
             {cargando ? (
-              <tr><td colSpan={columnas.length + 2} className="gb-tabla-vacia">Cargando reservas...</td></tr>
+              <EsqueletoFilas columnas={columnas.length + 2} />
             ) : visibles.length === 0 ? (
               <tr>
                 <td colSpan={columnas.length + 2} className="gb-tabla-vacia">

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { Spinner } from "react-bootstrap";
 import Swal from "sweetalert2";
 import { BsCalendar2Week, BsStar, BsEye } from "react-icons/bs";
 import EstadoReservaBadge from "./EstadoReservaBadge";
@@ -11,6 +10,7 @@ import { avisarReservasCambiaron } from "../../hooks/eventosReservas";
 import ModalCalificar from "../../../modules/calificaciones/components/ModalCalificar";
 import { Estrellas } from "../../../modules/calificaciones/components/Estrellas";
 import { calificarReserva, listarMisCalificaciones } from "../../../modules/calificaciones/api/CalificacionApi";
+import { EsqueletoFilas } from "../Esqueleto";
 import "../../styles/PanelAdmin.css";
 import "../../styles/BotonesCompartidos.css";
 
@@ -104,7 +104,9 @@ export default function ListaMisReservas({
       {error && <div className="alert alert-danger">{error}</div>}
 
       {cargando ? (
-        <div className="text-center py-5"><Spinner animation="border" style={{ color: "#f38d1e" }} /></div>
+        <div className="gb-tabla-contenedor">
+          <table className="gb-tabla" aria-label="Cargando tus reservas"><tbody><EsqueletoFilas columnas={5} /></tbody></table>
+        </div>
       ) : reservas.length === 0 ? (
         <div className="gb-tabla-contenedor"><p className="gb-tabla-vacia m-0">{textoVacio}</p></div>
       ) : (

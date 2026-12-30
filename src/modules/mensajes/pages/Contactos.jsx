@@ -8,7 +8,7 @@ import { useAuth } from "../../../shared/context/AuthContext";
 import '../../../shared/styles/PanelAdmin.css';
 import '../../../shared/styles/BotonesCompartidos.css';
 import '../styles/Contactos.css';
-import mapaimg from '../../../assets/mapa-img.png';
+import mapaimg from '../../../assets/mapa-img.webp';
 
 export default function Contactos() {
     const { user, isAdmin } = useAuth();
@@ -66,7 +66,7 @@ export default function Contactos() {
         <div className="gb-panel">
             <div className="gb-panel-header">
                 <div>
-                    <h1 className="gb-panel-titulo">Contác<span>tanos</span></h1>
+                    <h1 className="gb-panel-titulo">Contáctanos</h1>
                     <p className="gb-panel-subtitulo">¿Dudas sobre una reserva o algo que mejorar? Escríbenos y te respondemos por correo.</p>
                 </div>
                 <div className="gb-panel-acciones">
