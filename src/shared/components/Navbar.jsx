@@ -13,6 +13,7 @@ import { useMensajesNoLeidos } from "../../modules/mensajes/hooks/useMensajesNoL
 import { useRespuestasNoVistas } from "../../modules/mensajes/hooks/useRespuestasNoVistas";
 import CampanaCliente from "../../modules/notificaciones/components/CampanaCliente";
 import { menuDe } from "./menuNavbar";
+import { nombreRol } from "../utils/roles";
 
 /** Primeras letras del nombre para el círculo del usuario: "Ana Admin" → "AA". */
 const iniciales = (nombre = "") =>
@@ -27,10 +28,10 @@ const tope = (n) => (n > 9 ? "9+" : n);
  */
 export default function ComponentNavbar() {
   const { isDarkMode, toggleTheme } = useTheme();
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, rol, esPersonal } = useAuth();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const esAdmin = isAdmin();
+  const nombreDelRol = nombreRol(user?.roles);
 
   // Contadores (cada hook consulta solo si aplica al rol)
   const noLeidos = useMensajesNoLeidos();
@@ -101,7 +102,7 @@ export default function ComponentNavbar() {
     for (const hijo of navRef.current?.children ?? []) observador.observe(hijo);
     observador.observe(navRef.current);
     return () => observador.disconnect();
-  }, [pathname, esAdmin]);
+  }, [pathname, rol]);
 
   const salir = async () => {
     setMenuAbierto(null);
@@ -133,7 +134,7 @@ export default function ComponentNavbar() {
 
       <Navbar.Collapse id="basic-navbar-nav" className={styles.desplegado}>
         <Nav ref={navRef} className={styles.opciones}>
-          {menuDe(esAdmin, pendientes).map((m) => {
+          {menuDe(rol, pendientes).map((m) => {
             const actual = m.activo.test(pathname);
             return m.a ? (
               <Nav.Link key={m.id} as={Link} to={m.a} onClick={cerrarTodo}
@@ -180,7 +181,7 @@ export default function ComponentNavbar() {
           </span>
         </button>
 
-        {esAdmin ? (
+        {esPersonal() ? (
           <Link to="/mensajes" onClick={cerrarTodo} className={styles.icono} title="Mensajes"
             aria-label={noLeidos > 0 ? `Mensajes, ${noLeidos} sin leer` : "Mensajes"}
             aria-current={pathname === "/mensajes" ? "page" : undefined}>
@@ -196,19 +197,19 @@ export default function ComponentNavbar() {
             <span className={styles.avatar}>{iniciales(user?.nombreCompleto)}</span>
             <span className={styles.usuarioTexto}>
               <span className={styles.usuarioNombre}>{user?.nombreCompleto}</span>
-              <span className={styles.usuarioRol}>{esAdmin ? "Administrador" : "Cliente"}</span>
+              <span className={styles.usuarioRol}>{nombreDelRol}</span>
             </span>
             <BsChevronDown className={styles.flecha} aria-hidden="true" />
           </Dropdown.Toggle>
           <Dropdown.Menu className={styles.usuarioMenu}>
             <div className={styles.usuarioCabecera}>
               <strong>{user?.nombreCompleto}</strong>
-              <span>{esAdmin ? "Administrador" : "Cliente"}</span>
+              <span>{nombreDelRol}</span>
             </div>
             <Dropdown.Item as={Link} to="/mi-perfil" onClick={cerrarTodo} className={styles.usuarioOpcion}>
               <BsPerson /> Mi perfil
             </Dropdown.Item>
-            {!esAdmin && (
+            {!esPersonal() && (
               <Dropdown.Item as={Link} to="/mis-mensajes" onClick={cerrarTodo} className={styles.usuarioOpcion}>
                 <BsChatDots /> Mis mensajes
               </Dropdown.Item>

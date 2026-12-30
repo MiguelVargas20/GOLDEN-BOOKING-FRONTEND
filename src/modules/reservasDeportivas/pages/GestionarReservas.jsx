@@ -10,6 +10,7 @@ import {
   actualizarMiembrosDeporte,
 } from "../api/ReservaDeporteApi";
 import { fechaHora, fecha, hora, pesos } from "../../../shared/utils/formato";
+import { useAuth } from "../../../shared/context/AuthContext";
 
 /**
  * Panel del ADMIN: reservas deportivas.
@@ -17,6 +18,7 @@ import { fechaHora, fecha, hora, pesos } from "../../../shared/utils/formato";
  */
 export default function GestionarReservas() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   const columnas = [
     {
@@ -89,9 +91,11 @@ export default function GestionarReservas() {
           <button type="button" className="btn-gb btn-gb-primary btn-gb-sm" onClick={() => navigate("/recepcion/nueva-reserva?tipo=deporte")}>
             <BsPersonPlus /> Reservar para un cliente
           </button>
-          <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/reservas-deportivas/espacios")}>
-            <BsGrid /> Espacios
-          </button>
+          {isAdmin() && (
+            <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/reservas-deportivas/espacios")}>
+              <BsGrid /> Espacios
+            </button>
+          )}
         </>
       }
     />

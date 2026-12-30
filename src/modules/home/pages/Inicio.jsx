@@ -7,6 +7,6 @@ import DashboardAdmin from "../../dashboard/pages/DashboardAdmin";
  * (dashboard) y el cliente la portada con los servicios.
  */
 export default function Inicio() {
-  const { isAdmin } = useAuth();
-  return isAdmin() ? <DashboardAdmin /> : <Home />;
+  const { esPersonal } = useAuth();
+  return esPersonal() ? <DashboardAdmin /> : <Home />;
 }

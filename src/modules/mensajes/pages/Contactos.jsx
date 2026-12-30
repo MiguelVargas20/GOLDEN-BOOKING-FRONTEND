@@ -11,10 +11,9 @@ import '../styles/Contactos.css';
 import { CLUB, MAPA_EMBEBIDO, MAPA_ENLACE, TELEFONO_ENLACE } from "../../../shared/utils/contactoClub";
 
 export default function Contactos() {
-    const { user, isAdmin } = useAuth();
+    const { user, esPersonal } = useAuth();
     const navigate = useNavigate();
 
-    const esAdmin = isAdmin();
 
     const [formData, setFormData] = useState({
         nombre: user?.nombreCompleto || "",
@@ -70,7 +69,7 @@ export default function Contactos() {
                     <p className="gb-panel-subtitulo">¿Dudas sobre una reserva o algo que mejorar? Escríbenos y te respondemos por correo.</p>
                 </div>
                 <div className="gb-panel-acciones">
-                    {esAdmin ? (
+                    {esPersonal() ? (
                         <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/mensajes")}>
                             <BsInbox /> Bandeja de mensajes
                         </button>

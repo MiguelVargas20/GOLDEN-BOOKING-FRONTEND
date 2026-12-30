@@ -7,6 +7,7 @@ import { confirmarReservaDeporte, cancelarReservaDeporte } from "../../reservasD
 import { confirmarReservaHotel, cancelarReservaHotel } from "../../reservasHoteleras/api/ReservaHotelApi";
 import { aprobarReserva, cancelarReserva } from "../../../shared/components/reservas/dialogosReserva";
 import { hora, pesos } from "../../../shared/utils/formato";
+import { useAuth } from "../../../shared/context/AuthContext";
 import { useCuentaAnimada } from "../hooks/useCuentaAnimada";
 import { diaLargo, pesosCompactos } from "../utils/fechas";
 import TarjetaKpi from "../components/TarjetaKpi";
@@ -27,12 +28,13 @@ const INTERVALO_REFRESCO_MS = 60000;
 const variacion = (actual, anterior) => (anterior > 0 ? ((actual - anterior) / anterior) * 100 : null);
 
 /**
- * Panel de control del administrador: lo que pasa hoy (agenda, check-ins,
+ * Panel de control del personal (admin y recepción): lo que pasa hoy (agenda, check-ins,
  * ocupación), lo que espera aprobación y cómo vienen las reservas. Se
  * actualiza solo cada minuto; mientras recarga se sigue viendo lo anterior.
  */
 export default function DashboardAdmin() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [dias, setDias] = useState(14);
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
@@ -122,9 +124,11 @@ export default function DashboardAdmin() {
           <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/calendario")}>
             <BsCalendar3Week /> Calendario
           </button>
-          <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/reportes")}>
-            <BsFileEarmarkBarGraph /> Reportes
-          </button>
+          {isAdmin() && (
+            <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/reportes")}>
+              <BsFileEarmarkBarGraph /> Reportes
+            </button>
+          )}
           <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate("/recepcion/nueva-reserva?tipo=deporte")}>
             <BsPersonPlus /> Reservar para un cliente
           </button>
@@ -151,13 +155,14 @@ export default function DashboardAdmin() {
           variante="db-kpi-checkin" onClick={() => navigate("/reservas-hoteleras/gestionar")} />
         <TarjetaKpi indice={3} icono={<BsBoxArrowRight />} titulo="Check-outs hoy" valor={ind.checkOutsHoy}
           variante="db-kpi-checkout" onClick={() => navigate("/reservas-hoteleras/gestionar")} />
-        <TarjetaKpi indice={4} icono={<BsCashCoin />} titulo="Ingresos del mes" valor={ind.ingresosMes}
+        {/* Recepción no recibe los ingresos (el backend los manda nulos) */}
+        {ind.ingresosMes != null && <TarjetaKpi indice={4} icono={<BsCashCoin />} titulo="Ingresos del mes" valor={ind.ingresosMes}
           formato={pesosCompactos} variante="db-kpi-ingresos"
           pie={delta == null ? "Sin datos del mes anterior" : (
             <span className={delta >= 0 ? "db-sube" : "db-baja"}>
               {delta >= 0 ? <BsArrowUpRight /> : <BsArrowDownRight />} {Math.abs(delta).toFixed(0)}% vs mes anterior
             </span>
-          )} />
+          )} />}
         <TarjetaKpi indice={5} icono={<BsEnvelope />} titulo="Mensajes sin leer" valor={ind.mensajesNoLeidos}
           variante="db-kpi-mensajes" onClick={() => navigate("/mensajes")} />
       </section>

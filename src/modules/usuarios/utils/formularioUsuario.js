@@ -1,4 +1,5 @@
 // Conversión entre los datos de un usuario (API) y el formulario del panel.
+import { rolPrincipal } from "../../../shared/utils/roles";
 
 /** Usuario (API) → valores del formulario, todo como texto. */
 export const aFormulario = (u = {}) => ({
@@ -14,7 +15,7 @@ export const aFormulario = (u = {}) => ({
   ciudad: u.direccion?.cd || "",
   pais: u.direccion?.ps || "Colombia",
   estado: u.estado || "ACTIVO",
-  rol: u.roles?.includes("ROL_ADMIN") ? "ROL_ADMIN" : "ROL_CLIENTE",
+  rol: rolPrincipal(u.roles),
   username: "",
   password: "",
 });

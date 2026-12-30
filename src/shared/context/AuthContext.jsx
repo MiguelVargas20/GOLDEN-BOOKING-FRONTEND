@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useRef, useEffect } from "react";
 import Swal from "../utils/alertas";
 import { entrarDemo, loginUsuario, registrarUsuario, refrescarToken } from "../../modules/auth/api/authService";
 import { API_URL, EVENTO_SESION_INVALIDA } from "../api/apiUtils";
+import { ROLES, rolPrincipal } from "../utils/roles";
 
 const AuthContext = createContext();
 
@@ -246,7 +247,11 @@ export const AuthProvider = ({ children }) => {
         return await registrarUsuario(data);
     };
 
-    const isAdmin = () => user?.roles?.includes("ROL_ADMIN");
+    /** "admin", "recepcion" o "cliente" */
+    const rol = ROLES[rolPrincipal(user?.roles)].id;
+    const isAdmin = () => rol === "admin";
+    /** Trabaja en el club: administrador o recepción. */
+    const esPersonal = () => rol !== "cliente";
     const isAuthenticated = () => !!token && tokenEsValido(token);
 
     return (
@@ -258,7 +263,9 @@ export const AuthProvider = ({ children }) => {
             rutaAlSalir,
             registro,
             logout,
+            rol,
             isAdmin,
+            esPersonal,
             isAuthenticated,
         }}>
             {children}

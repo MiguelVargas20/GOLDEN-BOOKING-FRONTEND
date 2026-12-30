@@ -5,6 +5,7 @@ import { BsPencil, BsPersonPlus, BsTrash } from "react-icons/bs";
 import { listarUsuarios, eliminarUsuario } from "../api/UserApi";
 import Paginador from "../../../shared/components/reservas/Paginador";
 import { EsqueletoFilas } from "../../../shared/components/Esqueleto";
+import { nombreRol } from "../../../shared/utils/roles";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 
@@ -64,7 +65,7 @@ export default function UsuariosH() {
       <div className="gb-panel-header">
         <div>
           <h1 className="gb-panel-titulo">Gestionar <span>usuarios</span></h1>
-          <p className="gb-panel-subtitulo">Datos, rol y estado de las cuentas de clientes y administradores.</p>
+          <p className="gb-panel-subtitulo">Datos, rol y estado de las cuentas de clientes, recepción y administradores.</p>
         </div>
         <div className="gb-panel-acciones">
           <input type="search" className="gb-buscador" placeholder="Buscar por nombre, correo o documento"
@@ -102,7 +103,7 @@ export default function UsuariosH() {
                 </td>
                 <td>{u.documento?.tipo ? `${u.documento.tipo} ` : ""}{u.documento?.numeroD || "—"}</td>
                 <td>{u.email}</td>
-                <td>{u.roles?.includes("ROL_ADMIN") ? "Administrador" : "Cliente"}</td>
+                <td>{nombreRol(u.roles)}</td>
                 <td>
                   <span className={`gb-estado ${u.estado === "INACTIVO" ? "gb-estado-cancelada" : "gb-estado-confirmada"}`}>
                     {u.estado === "INACTIVO" ? "Inactivo" : "Activo"}

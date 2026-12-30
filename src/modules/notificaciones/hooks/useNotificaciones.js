@@ -10,8 +10,8 @@ const INTERVALO_POLLING_MS = 30000; // cada 30 s, igual que la campana de mensaj
  * sesión; también se refresca al volver a la pestaña.
  */
 export function useNotificaciones() {
-  const { isAdmin, isAuthenticated } = useAuth();
-  const esCliente = isAuthenticated() && !isAdmin();
+  const { esPersonal, isAuthenticated } = useAuth();
+  const esCliente = isAuthenticated() && !esPersonal();
   const [noLeidas, setNoLeidas] = useState(0);
   const [lista, setLista] = useState([]);
 

@@ -11,7 +11,7 @@ const ACCIONES = {
   CALIFICADA: { texto: "Calificada", clase: "calificada" },
   ACOMPANANTES: { texto: "Acompañantes actualizados", clase: "reprogramada" },
 };
-const ROLES = { ADMINISTRADOR: "administración", CLIENTE: "cliente", SISTEMA: "automático" };
+const QUIENES = { ADMINISTRADOR: "administración", RECEPCION: "recepción", CLIENTE: "cliente", SISTEMA: "automático" };
 
 /**
  * Eventos del historial de una reserva. Las reservas creadas antes de que
@@ -36,7 +36,7 @@ export function eventosDe(reserva) {
 }
 
 function quien({ usuario, rol }) {
-  const texto = ROLES[rol] || rol;
+  const texto = QUIENES[rol] || rol;
   return usuario && usuario !== "sistema" ? `${usuario} (${texto || "—"})` : texto || "—";
 }
 

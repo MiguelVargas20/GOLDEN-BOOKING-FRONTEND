@@ -10,9 +10,31 @@ import { MdAddBox, MdCategory, MdKingBed, MdSportsTennis } from "react-icons/md"
  * El menú va por tareas: primero lo del día (reservas), después lo que se
  * administra (instalaciones y club) y al final las consultas.
  */
-export function menuDe(esAdmin, pendientes) {
-  return esAdmin ? menuAdmin(pendientes) : MENU_CLIENTE;
+export function menuDe(rol, pendientes) {
+  if (rol === "admin") return menuAdmin(pendientes);
+  return rol === "recepcion" ? menuRecepcion(pendientes) : MENU_CLIENTE;
 }
+
+const gestionar = (a, contador) => ({ a, icono: <BsCalendarCheck />, texto: "Gestionar reservas", detalle: "Aprobar o cancelar solicitudes", contador });
+const reservarPara = (tipo) => ({ a: `/recepcion/nueva-reserva?tipo=${tipo}`, icono: <BsPersonPlus />, texto: "Reservar para un cliente", detalle: "Registro en recepción" });
+
+/** Recepción: solo el día a día, sin instalaciones, usuarios ni reportes. */
+const menuRecepcion = (pendientes) => [
+  { id: "inicio", texto: "Inicio", a: "/home", activo: /^\/(home|dashboard)$/ },
+  {
+    id: "reservas",
+    texto: "Reservas",
+    contador: pendientes.deporte + pendientes.hotel,
+    activo: /^\/(reservas-hoteleras|reservas-deportivas|recepcion)\//,
+    secciones: [
+      { titulo: "Deportivas", opciones: [gestionar("/reservas-deportivas/gestionar", pendientes.deporte), reservarPara("deporte")] },
+      { titulo: "Hoteleras", opciones: [gestionar("/reservas-hoteleras/gestionar", pendientes.hotel), reservarPara("hotel")] },
+    ],
+  },
+  { id: "calendario", texto: "Calendario", a: "/calendario", activo: /^\/calendario$/ },
+  { id: "consumos", texto: "Consumos", a: "/cargos", activo: /^\/cargos$/ },
+  { id: "eventos", texto: "Eventos", a: "/eventos", activo: /^\/eventos$/ },
+];
 
 const menuAdmin = (pendientes) => [
   { id: "inicio", texto: "Inicio", a: "/home", activo: /^\/(home|dashboard)$/ },
@@ -25,16 +47,16 @@ const menuAdmin = (pendientes) => [
       {
         titulo: "Deportivas",
         opciones: [
-          { a: "/reservas-deportivas/gestionar", icono: <BsCalendarCheck />, texto: "Gestionar reservas", detalle: "Aprobar o cancelar solicitudes", contador: pendientes.deporte },
-          { a: "/recepcion/nueva-reserva?tipo=deporte", icono: <BsPersonPlus />, texto: "Reservar para un cliente", detalle: "Registro en recepción" },
+          gestionar("/reservas-deportivas/gestionar", pendientes.deporte),
+          reservarPara("deporte"),
           { a: "/reservas-deportivas/mis-reservas", icono: <BsClockHistory />, texto: "Mis reservas", detalle: "Las que hiciste a tu nombre" },
         ],
       },
       {
         titulo: "Hoteleras",
         opciones: [
-          { a: "/reservas-hoteleras/gestionar", icono: <BsCalendarCheck />, texto: "Gestionar reservas", detalle: "Aprobar o cancelar solicitudes", contador: pendientes.hotel },
-          { a: "/recepcion/nueva-reserva?tipo=hotel", icono: <BsPersonPlus />, texto: "Reservar para un cliente", detalle: "Registro en recepción" },
+          gestionar("/reservas-hoteleras/gestionar", pendientes.hotel),
+          reservarPara("hotel"),
           { a: "/reservas-hoteleras/mis-reservas", icono: <BsClockHistory />, texto: "Mis reservas", detalle: "Las que hiciste a tu nombre" },
         ],
       },
@@ -70,7 +92,7 @@ const menuAdmin = (pendientes) => [
     secciones: [
       {
         opciones: [
-          { a: "/usuarios", icono: <BsPeople />, texto: "Usuarios", detalle: "Clientes y administradores" },
+          { a: "/usuarios", icono: <BsPeople />, texto: "Usuarios", detalle: "Clientes, recepción y administradores" },
           { a: "/socios", icono: <BsAward />, texto: "Miembros y socios", detalle: "Categorías y beneficios" },
           { a: "/cargos", icono: <BsReceipt />, texto: "Consumos y cuentas", detalle: "Cargar a la reserva o al socio" },
           { a: "/eventos/gestionar", icono: <BsCalendarEvent />, texto: "Eventos", detalle: "Baile, recreación, festivales…" },

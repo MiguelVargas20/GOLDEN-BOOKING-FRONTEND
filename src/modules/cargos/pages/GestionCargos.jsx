@@ -6,6 +6,7 @@ import {
   obtenerCuentaCliente, registrarCargo, pagarCargo, pagarPendientesCliente, eliminarCargo, listarCargosPendientes,
 } from "../api/CargoApi";
 import { CATEGORIAS_CARGO, CONSUMOS_RAPIDOS } from "../utils";
+import { useAuth } from "../../../shared/context/AuthContext";
 import { NOMBRE_MEMBRESIA } from "../../membresias/hooks/useMiMembresia";
 import { fechaHora, pesos } from "../../../shared/utils/formato";
 import "../../../shared/styles/PanelAdmin.css";
@@ -16,11 +17,12 @@ import "../styles/Cargos.css";
 const FORM_VACIO = { concepto: "", categoria: "RESTAURANTE", cantidad: 1, valorUnitario: "", destino: "" };
 
 /**
- * Consumos y cuentas (ADMIN): se busca al cliente por su documento, se carga
+ * Consumos y cuentas (admin y recepción; eliminar, solo admin): se busca al cliente por su documento, se carga
  * lo que consumió (restaurante, bar, tienda...) a una reserva activa o a su
  * cuenta de socio, y se cobra todo al hacer el check-out o a fin de mes.
  */
 export default function GestionCargos() {
+  const { isAdmin } = useAuth();
   const [documento, setDocumento] = useState("");
   const [cuenta, setCuenta] = useState(null);
   const [buscando, setBuscando] = useState(false);
@@ -201,7 +203,7 @@ export default function GestionCargos() {
           </Col>
 
           <Col lg={7}>
-            <div className="gb-tarjeta">
+            <div className="gb-tarjeta cg-cuenta">
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <h2 className="gb-seccion-titulo m-0">Consumos del cliente</h2>
                 <div className="d-flex flex-wrap gap-2">
@@ -225,7 +227,7 @@ export default function GestionCargos() {
                   )}
                 </div>
               </div>
-              <TablaCargos cargos={cuenta.cargos} onAccion={accionCargo} vacio="Este cliente no tiene consumos registrados." />
+              <TablaCargos cargos={cuenta.cargos} onAccion={accionCargo} puedeEliminar={isAdmin()} vacio="Este cliente no tiene consumos registrados." />
             </div>
           </Col>
         </Row>
@@ -240,7 +242,7 @@ export default function GestionCargos() {
   );
 }
 
-function TablaCargos({ cargos, onAccion, mostrarCliente = false, onElegirCliente, vacio }) {
+function TablaCargos({ cargos, onAccion, puedeEliminar = false, mostrarCliente = false, onElegirCliente, vacio }) {
   if (cargos.length === 0) return <p className="gb-ayuda m-0">{vacio}</p>;
   return (
     <div className="gb-tabla-contenedor">
@@ -275,9 +277,11 @@ function TablaCargos({ cargos, onAccion, mostrarCliente = false, onElegirCliente
                   {c.estado === "PENDIENTE" ? (
                     <div className="gb-acciones-fila">
                       <button type="button" className="btn-gb btn-gb-sm gb-btn-aprobar" onClick={() => onAccion(c, "pagar")}>Pagado</button>
-                      <button type="button" className="btn-gb btn-gb-danger btn-gb-sm" aria-label={`Eliminar ${c.concepto}`} onClick={() => onAccion(c, "eliminar")}>
-                        <BsTrash />
-                      </button>
+                      {puedeEliminar && (
+                        <button type="button" className="btn-gb btn-gb-danger btn-gb-sm" aria-label={`Eliminar ${c.concepto}`} onClick={() => onAccion(c, "eliminar")}>
+                          <BsTrash />
+                        </button>
+                      )}
                     </div>
                   ) : <span className="gb-celda-secundaria">{fechaHora(c.fechaPago)}</span>}
                 </td>

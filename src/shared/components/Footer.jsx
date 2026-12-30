@@ -8,12 +8,13 @@ import styles from "../styles/Footer.module.css";
 
 const ENLACES = {
   admin: [["/reservas-deportivas/gestionar", "Reservas deportivas"], ["/reservas-hoteleras/gestionar", "Reservas hoteleras"], ["/calendario", "Calendario"], ["/reportes", "Reportes"]],
+  recepcion: [["/reservas-deportivas/gestionar", "Reservas deportivas"], ["/reservas-hoteleras/gestionar", "Reservas hoteleras"], ["/calendario", "Calendario"], ["/cargos", "Consumos y cuentas"]],
   cliente: [["/reservas-deportivas", "Espacios deportivos"], ["/habitaciones", "Habitaciones"], ["/eventos", "Eventos"], ["/contactos", "Contáctanos"]],
 };
 
 /** Pie de página: marca, accesos según el rol y datos de contacto del club. */
 export default function Footer() {
-  const { isAdmin } = useAuth();
+  const { rol } = useAuth();
 
   return (
     <footer className={styles.pie}>
@@ -25,7 +26,7 @@ export default function Footer() {
         <nav aria-label="Pie de página">
           <h2>Accesos</h2>
           <ul>
-            {ENLACES[isAdmin() ? "admin" : "cliente"].map(([a, texto]) => <li key={a}><Link to={a}>{texto}</Link></li>)}
+            {ENLACES[rol].map(([a, texto]) => <li key={a}><Link to={a}>{texto}</Link></li>)}
           </ul>
         </nav>
         <div>

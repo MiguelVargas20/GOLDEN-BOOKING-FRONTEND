@@ -12,6 +12,10 @@ export const SESIONES = {
     id: "a1", usuario: "admin", nombreCompleto: "Ana Admin", roles: ["ROL_ADMIN"],
     documento: { tipo: "CC", numero: "1012345678" },
   },
+  recepcion: {
+    id: "r1", usuario: "camila", nombreCompleto: "Camila Recepción", roles: ["ROL_RECEPCION"],
+    documento: { tipo: "CC", numero: "1098765432" },
+  },
   cliente: {
     id: "c1", usuario: "laura", nombreCompleto: "Laura Pérez", roles: ["ROL_CLIENTE"],
     documento: { tipo: "CC", numero: "52123456" },
@@ -20,9 +24,9 @@ export const SESIONES = {
 
 export const perfil = (rol) => ({
   id: SESIONES[rol].id,
-  nombre: rol === "admin" ? "Ana" : "Laura",
-  apellido: rol === "admin" ? "Admin" : "Pérez",
-  email: rol === "admin" ? "admin@goldenbooking.com" : "laura@correo.com",
+  nombre: SESIONES[rol].nombreCompleto.split(" ")[0],
+  apellido: SESIONES[rol].nombreCompleto.split(" ")[1],
+  email: rol === "cliente" ? "laura@correo.com" : `${rol}@goldenbooking.com`,
   telefono: "3001234567",
   documento: { tipo: "CC", numeroD: SESIONES[rol].documento.numero },
   direccion: { cll: "45", crr: "12 # 34-56", cd: "Bogotá", ps: "Colombia" },

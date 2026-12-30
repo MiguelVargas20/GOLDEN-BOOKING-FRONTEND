@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BsCheckCircleFill, BsPersonFill, BsHourglassSplit, BsTools } from "react-icons/bs";
+import { useAuth } from "../../../shared/context/AuthContext";
 import { fecha } from "../../../shared/utils/formato";
 
 // Cada estado lleva color + ícono + texto (nunca solo el color)
@@ -14,6 +15,7 @@ const ESTADOS_HABITACION = {
 /** Estado de cada habitación hoy, filtrable por estado y con detalle al seleccionar. */
 export default function MapaHabitaciones({ habitaciones }) {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [filtro, setFiltro] = useState(null);
   const [seleccion, setSeleccion] = useState(null);
 
@@ -73,8 +75,10 @@ export default function MapaHabitaciones({ habitaciones }) {
               <div className="db-muted">Huésped: <b>{elegida.huesped}</b> · sale el {fecha(elegida.hasta)}</div>
             )}
           </div>
-          <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm" onClick={() => navigate(`/habitaciones/${elegida.id}`)}>
-            Ver habitación
+          {/* La ficha de la habitación es para reservar a nombre propio: recepción va a su registro */}
+          <button type="button" className="btn-gb btn-gb-neutral btn-gb-sm"
+            onClick={() => navigate(isAdmin() ? `/habitaciones/${elegida.id}` : "/recepcion/nueva-reserva?tipo=hotel")}>
+            {isAdmin() ? "Ver habitación" : "Reservar para un cliente"}
           </button>
         </div>
       )}

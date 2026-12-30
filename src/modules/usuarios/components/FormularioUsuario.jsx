@@ -3,6 +3,7 @@ import { Row, Col, Form, Spinner } from "react-bootstrap";
 import { IoEyeSharp } from "react-icons/io5";
 import { FaEyeSlash } from "react-icons/fa";
 import { aTextoFecha } from "../../../shared/utils/fechas";
+import { ROLES } from "../../../shared/utils/roles";
 
 const TIPOS_DOCUMENTO = [
   { valor: "CC", texto: "Cédula de ciudadanía" },
@@ -123,10 +124,10 @@ export default function FormularioUsuario({ modo, valores, onCambio, onEnviar, o
         )}
         <Col md={6}>
           <Form.Label htmlFor="fu-rol">Rol</Form.Label>
-          <Form.Select {...campo("rol")} disabled={bloquearCuenta}>
-            <option value="ROL_CLIENTE">Cliente</option>
-            <option value="ROL_ADMIN">Administrador</option>
+          <Form.Select {...campo("rol")} aria-describedby="fu-rol-ayuda" disabled={bloquearCuenta}>
+            {Object.entries(ROLES).reverse().map(([valor, r]) => <option key={valor} value={valor}>{r.nombre}</option>)}
           </Form.Select>
+          <span className="gb-ayuda" id="fu-rol-ayuda">{ROLES[valores.rol].detalle}</span>
         </Col>
       </Row>
 

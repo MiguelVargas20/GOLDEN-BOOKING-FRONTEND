@@ -18,7 +18,8 @@ Las capturas usan datos de ejemplo.
 
 ## Qué se puede hacer
 - **Cliente:** reservar canchas por horas y habitaciones por noches, agregar acompañantes, cambiar la fecha o cancelar, calificar, ver eventos, consumos y membresía.
-- **Administrador:** panel con indicadores, aprobar o cancelar solicitudes, calendario semanal, reportes en Excel y PDF, recepción, espacios, habitaciones, usuarios, eventos, socios y consumos.
+- **Recepcionista:** el día a día del club: aprobar, cancelar o reprogramar reservas, reservar a nombre de un cliente, cargar y cobrar consumos, calendario y mensajes. No ve ingresos ni cambia la configuración.
+- **Administrador:** todo lo de recepción, más ingresos, reportes en Excel y PDF, espacios, habitaciones, usuarios y roles, eventos y socios.
 - Modo claro y oscuro, avisos en tiempo real y diseño adaptado al celular. Los precios están en pesos colombianos (COP).
 
 ## Cuenta de demostración
@@ -70,23 +71,23 @@ npm run build
 | Ruta | Quién | Qué es |
 |---|---|---|
 | `/login`, `/register`, `/forgot` | Todos | Acceso (con entrada a la demo), registro y recuperación de contraseña |
-| `/home` | Todos | **Admin:** panel de control (dashboard). **Cliente:** portada |
-| `/reservas-deportivas` | Todos | Catálogo de espacios deportivos y reserva por horas |
-| `/reservas-deportivas/mis-reservas` | Todos | Mis reservas deportivas: cancelar, cambiar la fecha y calificar las finalizadas |
-| `/habitaciones`, `/habitaciones/:id` | Todos | Catálogo y detalle de habitaciones, reserva por noches |
-| `/reservas-hoteleras/mis-reservas` | Todos | Mis reservas hoteleras: cancelar, cambiar la fecha y calificar las finalizadas |
-| `/mi-perfil`, `/mis-mensajes`, `/contactos` | Todos | Perfil (con la tarjeta **Mi membresía**), mensajes y contacto |
-| `/eventos` | Cliente | Agenda de eventos del club (baile, recreación, festivales...) |
-| `/mi-cuenta` | Cliente | Consumos cargados a sus reservas o a su cuenta de socio |
-| `/reservas-deportivas/gestionar`, `/reservas-hoteleras/gestionar` | Admin | Aprobar, cancelar (con motivo) o reprogramar solicitudes y ver el historial de cada reserva |
-| `/calendario` | Admin | Calendario semanal de ocupación por habitación y espacio |
+| `/home` | Todos | **Admin y recepción:** panel de control (recepción, sin ingresos). **Cliente:** portada |
+| `/reservas-deportivas` | Cliente y admin | Catálogo de espacios deportivos y reserva por horas |
+| `/reservas-deportivas/mis-reservas` | Cliente y admin | Mis reservas deportivas: cancelar, cambiar la fecha y calificar las finalizadas |
+| `/habitaciones`, `/habitaciones/:id` | Cliente y admin | Catálogo y detalle de habitaciones, reserva por noches |
+| `/reservas-hoteleras/mis-reservas` | Cliente y admin | Mis reservas hoteleras: cancelar, cambiar la fecha y calificar las finalizadas |
+| `/mi-perfil`, `/mis-mensajes`, `/contactos` | Todos | Perfil (con la tarjeta **Mi membresía**), mensajes propios (menos recepción) y contacto |
+| `/eventos` | Todos | Agenda de eventos del club (baile, recreación, festivales...) |
+| `/mi-cuenta` | Cliente y admin | Consumos cargados a sus reservas o a su cuenta de socio |
+| `/reservas-deportivas/gestionar`, `/reservas-hoteleras/gestionar` | Admin y recepción | Aprobar, cancelar (con motivo) o reprogramar solicitudes y ver el historial de cada reserva |
+| `/calendario` | Admin y recepción | Calendario semanal de ocupación por habitación y espacio |
 | `/reportes` | Admin | Reservas e ingresos por rango de fechas, descargables en Excel y PDF |
-| `/recepcion/nueva-reserva` | Admin | Registrar una reserva a nombre de un cliente |
+| `/recepcion/nueva-reserva` | Admin y recepción | Registrar una reserva a nombre de un cliente |
 | `/reservas-deportivas/espacios` | Admin | Administrar espacios deportivos e imágenes |
 | `/habitaciones/gestionar`, `/habitaciones/crear`, `/habitaciones/tipos` | Admin | Administrar habitaciones, imágenes y tipos |
 | `/usuarios`, `/usuarios-crear`, `/usuarios-edit` | Admin | Administrar usuarios y roles |
-| `/mensajes` | Admin | Bandeja de mensajes de contacto |
-| `/cargos` | Admin | Consumos y cuentas: cargar a la reserva activa o a la cuenta de socio y cobrar al check-out o a fin de mes |
+| `/mensajes` | Admin y recepción | Bandeja de mensajes de contacto |
+| `/cargos` | Admin y recepción | Consumos y cuentas: cargar a la reserva activa o a la cuenta de socio y cobrar al check-out o a fin de mes |
 | `/eventos/gestionar` | Admin | Crear, editar, publicar y eliminar eventos (con imagen) |
 | `/socios` | Admin | Programa de socios: reservas para sugerir, beneficios de Ocasional y Miembro, asignar categoría |
 

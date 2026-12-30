@@ -1,5 +1,6 @@
 /* Consumos y cuentas */
 .cg-buscar { margin-bottom: 1.25rem; max-width: 560px; }
+.cg-cuenta .gb-tabla { min-width: 600px; } /* cabe junto al formulario, con los botones a la vista */
 .cg-cliente { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
 .cg-socio { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--gb-icon-bg); color: var(--gb-primary-text); font-weight: 700; font-size: 0.8rem; }
 .cg-pendiente { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--gb-icon-bg); border: 1px solid var(--gb-primary); }

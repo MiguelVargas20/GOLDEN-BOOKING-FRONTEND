@@ -12,6 +12,7 @@ import { EsqueletoPanel } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import TarjetaMiMembresia from "../../membresias/components/TarjetaMiMembresia";
+import { nombreRol } from "../../../shared/utils/roles";
 import "../styles/MiPerfil.css";
 
 const HOY = aTextoFecha(new Date());
@@ -24,7 +25,7 @@ const TIPOS_DOCUMENTO = { CC: "Cédula de ciudadanía", TI: "Tarjeta de identida
  */
 export default function MiPerfil() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, esPersonal } = useAuth();
   const [perfil, setPerfil] = useState(null);
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
@@ -91,14 +92,13 @@ export default function MiPerfil() {
       : <EsqueletoPanel titulo={<>Mi <span>perfil</span></>} />;
   }
 
-  const esAdmin = user?.roles?.includes("ROL_ADMIN");
 
   return (
     <div className="gb-panel">
       <div className="gb-panel-header">
         <div>
           <h1 className="gb-panel-titulo">Mi <span>perfil</span></h1>
-          <p className="gb-panel-subtitulo">Mantén tus datos al día para recibir la confirmación de tus reservas.</p>
+          <p className="gb-panel-subtitulo">{esPersonal() ? "Tus datos de contacto en el club." : "Mantén tus datos al día para recibir la confirmación de tus reservas."}</p>
         </div>
       </div>
 
@@ -109,8 +109,8 @@ export default function MiPerfil() {
           <div className="gb-tarjeta mp-resumen">
             <BsPersonCircle className="mp-avatar" aria-hidden="true" />
             <strong className="mp-nombre">{perfil.nombre} {perfil.apellido}</strong>
-            <span className={`gb-estado ${esAdmin ? "gb-estado-pendiente" : "gb-estado-confirmada"}`}>
-              {esAdmin ? "Administrador" : "Cliente"}
+            <span className={`gb-estado ${esPersonal() ? "gb-estado-pendiente" : "gb-estado-confirmada"}`}>
+              {nombreRol(user?.roles)}
             </span>
             <dl className="mp-datos">
               <dt>Documento</dt>
@@ -124,9 +124,9 @@ export default function MiPerfil() {
                 </>
               )}
             </dl>
-            <span className="gb-ayuda">¿Tu documento está mal? Escríbenos desde Contáctanos y un administrador lo corrige.</span>
+            <span className="gb-ayuda">{esPersonal() ? "¿Tu documento está mal? Un administrador lo corrige desde Usuarios." : "¿Tu documento está mal? Escríbenos desde Contáctanos y un administrador lo corrige."}</span>
           </div>
-          {!esAdmin && <TarjetaMiMembresia />}
+          {!esPersonal() && <TarjetaMiMembresia />}
         </Col>
 
         <Col lg={8}>
@@ -153,7 +153,7 @@ export default function MiPerfil() {
                 <Col md={7}>
                   <Form.Label htmlFor="mp-correo">Correo electrónico *</Form.Label>
                   <Form.Control type="email" required autoComplete="email" {...campo("correo")} />
-                  <span className="gb-ayuda">Aquí te llegan las confirmaciones y recordatorios.</span>
+                  {!esPersonal() && <span className="gb-ayuda">Aquí te llegan las confirmaciones y recordatorios.</span>}
                 </Col>
                 <Col md={5}>
                   <Form.Label htmlFor="mp-telefono">Teléfono</Form.Label>

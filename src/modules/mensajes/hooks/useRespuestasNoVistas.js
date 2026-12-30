@@ -11,9 +11,9 @@ const INTERVALO_POLLING_MS = 30000; // Revisa cada 30s si hay respuestas nuevas
  * campanita, la de la bandeja completa — evita llamadas innecesarias).
  */
 export function useRespuestasNoVistas() {
-  const { isAdmin, isAuthenticated } = useAuth();
+  const { esPersonal, isAuthenticated } = useAuth();
   // Booleano en vez de las funciones del contexto (ver useMensajesNoLeidos)
-  const esCliente = isAuthenticated() && !isAdmin();
+  const esCliente = isAuthenticated() && !esPersonal();
   const [noVistas, setNoVistas] = useState(0);
 
   useEffect(() => {
