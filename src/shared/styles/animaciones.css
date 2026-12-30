@@ -1,0 +1,57 @@
+/* ═══════════════════════════════════════════════════════════
+   ANIMACIONES — las mismas en toda la app.
+   Todo va dentro de prefers-reduced-motion: no-preference, así
+   quien pidió "reducir movimiento" ve la pantalla lista y quieta.
+   Solo se anima opacity y transform (no obligan a recalcular la página).
+   ═══════════════════════════════════════════════════════════ */
+
+@keyframes gb-entrar {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes gb-aparecer {
+  from { opacity: 0; }
+}
+@keyframes gb-crecer-x {
+  from { transform: scaleX(0); }
+}
+@keyframes gb-brillo {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cambio de pantalla: Layout.jsx monta de nuevo este contenedor en cada ruta */
+  .gb-pagina { animation: gb-entrar 0.38s var(--gb-curva); }
+
+  /* Las tarjetas, indicadores y filas entran una detrás de otra */
+  .gb-escalonado > *,
+  .gb-kpis > *,
+  .ge-grid > *,
+  .ev-grid > *,
+  .ev-admin-grid > *,
+  .mensajes-page .mensaje-card {
+    animation: gb-entrar 0.42s var(--gb-curva) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .gb-tabla tbody tr {
+    animation: gb-aparecer 0.3s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(2) { --i: 1; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(3) { --i: 2; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(4) { --i: 3; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(5) { --i: 4; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(6) { --i: 5; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(7) { --i: 6; }
+  :is(.gb-escalonado, .gb-kpis, .ge-grid, .ev-grid, .ev-admin-grid, .gb-tabla tbody) > :nth-child(n + 8) { --i: 7; }
+
+  .gb-esqueleto { animation: gb-brillo 1.4s ease-in-out infinite; }
+}
+
+/* ── Marcadores de carga: ocupan el lugar de lo que va a llegar ── */
+.gb-esqueleto {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--gb-surface-hover) 25%, var(--gb-border) 50%, var(--gb-surface-hover) 75%);
+  background-size: 200% 100%;
+}
