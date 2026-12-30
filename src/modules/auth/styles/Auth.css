@@ -162,6 +162,17 @@
 }
 .rg-secundario:hover { border-color: var(--gb-primary); color: var(--gb-primary-text); }
 
+/* Entrada a la cuenta de demostración */
+.rg-demo { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--gb-border); text-align: center; }
+.rg-demo button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+  border: 0; border-radius: var(--gb-radio-control); background: none;
+  font-weight: 600; color: var(--gb-primary-text); transition: background-color 0.2s;
+}
+.rg-demo button:hover:not(:disabled) { background: var(--gb-icon-bg); }
+.rg-demo button:disabled { opacity: 0.6; }
+.rg-demo p { margin: 2px 0 0; font-size: 0.85rem; color: var(--gb-text-muted); }
+
 .rg-estado { text-align: center; padding: 12px 0; }
 .rg-estado svg { font-size: 3.4rem; margin-bottom: 10px; }
 .rg-estado.ok svg { color: var(--gb-status-success-text); }

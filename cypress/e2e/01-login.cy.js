@@ -42,6 +42,31 @@ describe("Inicio de sesión", () => {
     cy.contains("Administrador").should("be.visible");
   });
 
+  it("entra a la demo sin registrarse y avisa que la cuenta es compartida", () => {
+    cy.simularApiBase("cliente");
+    cy.intercept("POST", "**/auth/demo", {
+      body: { id: "d1", usuario: "cuenta-demo", nombreCompleto: "Visitante Demo", roles: ["ROL_CLIENTE"], token: tokenFalso("cuenta-demo"), demo: true },
+    }).as("demo");
+    cy.visit(ROUTES.login);
+    cy.contains("button", "Ver la demo sin registrarme").click();
+    cy.wait("@demo");
+    cy.location("pathname").should("eq", ROUTES.home);
+    cy.contains("Cuenta de demostración").should("be.visible");
+    cy.get("#menu-usuario").should("contain", "Visitante Demo");
+
+    cy.intercept("POST", "**/auth/logout", { body: {} });
+    cy.contains("button", "Crear mi cuenta").click();
+    cy.location("pathname").should("eq", ROUTES.registro);
+  });
+
+  it("avisa si la demo no está disponible", () => {
+    cy.intercept("POST", "**/auth/demo", { statusCode: 404, body: { codigo: "NO_ENCONTRADO", error: "La cuenta de demostración no está disponible." } });
+    cy.visit(ROUTES.login);
+    cy.contains("button", "Ver la demo sin registrarme").click();
+    cy.contains("La cuenta de demostración no está disponible.").should("be.visible");
+    cy.location("pathname").should("eq", ROUTES.login);
+  });
+
   it("muestra y oculta la contraseña", () => {
     cy.visit(ROUTES.login);
     cy.get("#lg-password").should("have.attr", "type", "password");

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import AvisoDemo from "../components/AvisoDemo";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -24,6 +25,7 @@ export default function Layout() {
     <div className="contenedor">
       <a href="#contenido" className="saltar-contenido">Saltar al contenido</a>
       <div className="barra-fija"><Navbar /></div>
+      <AvisoDemo />
       <main className="content" id="contenido" tabIndex={-1}>
         <Suspense fallback={<LoadingSpinner />}>
           <div key={pathname} className="gb-pagina"><Outlet /></div>
