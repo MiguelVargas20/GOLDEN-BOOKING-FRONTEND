@@ -1,5 +1,5 @@
 import { API_URL } from "../../../shared/api/apiUtils";
-import fotoHabitacion from "../../../assets/aaaa.jpg";
+import fotoHabitacion from "../../../assets/aaaa.webp";
 
 /** Imagen por defecto (local, sin depender de servicios externos) si el admin no subió una. */
 export const IMAGEN_HABITACION_POR_DEFECTO = fotoHabitacion;
