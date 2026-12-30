@@ -7,7 +7,7 @@
 .cal-tabla thead th { text-align: center; }
 .cal-tabla thead th:first-child { text-align: left; }
 .cal-dia { display: block; text-transform: capitalize; font-weight: 700; }
-.cal-fecha { display: block; font-weight: 400; font-size: 0.78rem; color: var(--gb-text-muted); }
+.cal-fecha { display: block; font-weight: 400; font-size: 0.8rem; color: var(--gb-text-muted); }
 .cal-hoy { background: var(--gb-icon-bg) !important; }
 /* Encabezado de cada fila (th dentro de tbody): mismo aspecto que las celdas */
 .cal-tabla tbody th.cal-recurso {
@@ -15,15 +15,15 @@
   border-bottom: 1px solid var(--gb-border); color: var(--gb-text-primary);
 }
 .cal-tabla tbody tr:last-child th.cal-recurso { border-bottom: none; }
-.cal-ocupacion { display: block; font-size: 0.72rem; color: var(--gb-text-muted); margin-top: 2px; }
+.cal-ocupacion { display: block; font-size: 0.8rem; color: var(--gb-text-muted); margin-top: 2px; }
 .cal-celda { vertical-align: top; padding: 6px !important; }
 
 .cal-bloque {
-  display: block; margin-bottom: 4px; padding: 3px 6px; border-radius: 6px; font-size: 0.74rem; line-height: 1.25;
+  display: block; margin-bottom: 4px; padding: 3px 6px; border-radius: 6px; font-size: 0.8rem; line-height: 1.25;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 3px solid transparent;
 }
 .cal-leyenda .cal-bloque { display: inline-block; margin: 0; }
-.cal-bloque strong { display: block; font-size: 0.72rem; }
+.cal-bloque strong { display: block; font-size: 0.8rem; }
 .cal-pendiente  { background: var(--gb-status-warning-bg); color: var(--gb-status-warning-text); border-left-color: #f38d1e; }
 .cal-confirmada { background: var(--gb-status-success-bg); color: var(--gb-status-success-text); border-left-color: #38a169; }
 .cal-finalizada { background: var(--gb-surface-hover); color: var(--gb-text-muted); border-left-color: #a0aec0; }

@@ -22,14 +22,17 @@
   justify-content: center;
   gap: 6px;
   padding: 8px 20px;
-  border-radius: 8px;
-  font-weight: 700;
+  border-radius: var(--gb-radio-control);
+  font-weight: 600;
   font-size: 0.9rem;
   border: 1.5px solid transparent;
   cursor: pointer;
   line-height: 1.3;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.12s var(--gb-curva);
 }
+
+.btn-gb:active:not(:disabled) { transform: scale(0.97); }
 
 .btn-gb:disabled {
   opacity: 0.5;
@@ -49,7 +52,7 @@
 .btn-gb-secondary {
   background: transparent;
   border-color: var(--gb-primary);
-  color: var(--gb-primary);
+  color: var(--gb-primary-text);
 }
 .btn-gb-secondary:hover:not(:disabled) {
   background: var(--gb-primary);
@@ -68,20 +71,23 @@
 }
 
 /* Neutral: utilidades que no son la acción principal ni destructivas
-   (marcar como leído, navegación secundaria entre secciones) */
+   (editar, volver, navegación secundaria). Discreto a propósito: así en cada
+   pantalla solo resalta la acción principal. */
 .btn-gb-neutral {
-  background: var(--gb-neutral);
-  color: #fff;
+  background: var(--gb-surface);
+  border-color: var(--gb-border);
+  color: var(--gb-text-primary);
 }
 .btn-gb-neutral:hover:not(:disabled) {
-  background: var(--gb-neutral-hover);
+  background: var(--gb-surface-hover);
+  border-color: var(--gb-primary);
 }
 
 /* Compacto, para celdas de tabla */
 .btn-gb-sm {
-  padding: 5px 14px;
-  font-size: 0.8rem;
-  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.83rem;
+  border-radius: 8px;
 }
 
 /* Grande, para CTAs destacados (hero, landing) */
