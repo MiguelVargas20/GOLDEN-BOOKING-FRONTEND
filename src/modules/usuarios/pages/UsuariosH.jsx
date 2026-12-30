@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Spinner } from "react-bootstrap";
 import Swal from "sweetalert2";
 import { BsPencil, BsPersonPlus, BsTrash } from "react-icons/bs";
 import { listarUsuarios, eliminarUsuario } from "../api/UserApi";
 import Paginador from "../../../shared/components/reservas/Paginador";
 import { escapeHtml } from "../../../shared/utils/escapeHtml";
+import { EsqueletoFilas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 
@@ -92,7 +92,7 @@ export default function UsuariosH() {
           </thead>
           <tbody>
             {cargando ? (
-              <tr><td colSpan={6} className="gb-tabla-vacia"><Spinner size="sm" /> Cargando…</td></tr>
+              <EsqueletoFilas columnas={6} />
             ) : visibles.length === 0 ? (
               <tr><td colSpan={6} className="gb-tabla-vacia">{termino ? "Ningún usuario coincide con la búsqueda." : "No hay usuarios registrados."}</td></tr>
             ) : visibles.map((u) => (

@@ -11,6 +11,7 @@ import SelectorImagen from "../../../shared/components/SelectorImagen";
 import { fechaHora, pesos } from "../../../shared/utils/formato";
 import { aTextoFecha } from "../../../shared/utils/fechas";
 import { escapeHtml } from "../../../shared/utils/escapeHtml";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../../../shared/styles/Catalogo.css";
@@ -158,7 +159,7 @@ export default function GestionEventos() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       {cargando ? (
-        <div className="text-center py-5"><Spinner /></div>
+        <EsqueletoTarjetas />
       ) : eventos.length === 0 ? (
         <div className="gb-tarjeta text-center py-5">
           <BsCalendarEvent size={36} className="mb-2 ev-icono-vacio" />

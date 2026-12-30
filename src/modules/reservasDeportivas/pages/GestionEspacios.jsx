@@ -12,6 +12,7 @@ import {
 import { imagenEspacio, usarImagenDeRespaldo, validarImagen, DEPORTES_SUGERIDOS } from "../utils/imagenEspacio";
 import { pesos } from "../../../shared/utils/formato";
 import { escapeHtml } from "../../../shared/utils/escapeHtml";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/BotonesCompartidos.css";
 import "../styles/GestionEspacios.css";
@@ -254,7 +255,7 @@ export default function GestionEspacios() {
       </div>
 
       {cargando ? (
-        <div className="text-center py-5"><Spinner animation="border" style={{ color: "#f38d1e" }} /></div>
+        <EsqueletoTarjetas cantidad={8} />
       ) : visibles.length === 0 ? (
         <div className="gb-vacio">
           <p>No hay espacios {filtroEstado !== "TODOS" ? `en estado ${ESTADOS[filtroEstado].etiqueta.toLowerCase()}` : "registrados"}.</p>

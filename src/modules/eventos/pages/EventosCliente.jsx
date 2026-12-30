@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Spinner } from "react-bootstrap";
 import { BsCalendarEvent } from "react-icons/bs";
 import { listarProximosEventos } from "../api/EventoApi";
 import { CATEGORIAS_EVENTO } from "../utils";
 import TarjetaEvento from "../components/TarjetaEvento";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import "../../../shared/styles/PanelAdmin.css";
 import "../../../shared/styles/Catalogo.css";
 import "../styles/Eventos.css";
@@ -47,7 +47,7 @@ export default function EventosCliente() {
 
       {error && <div className="alert alert-danger">{error}</div>}
       {cargando ? (
-        <div className="text-center py-5"><Spinner /></div>
+        <EsqueletoTarjetas />
       ) : visibles.length === 0 ? (
         <div className="gb-tarjeta text-center py-5">
           <BsCalendarEvent size={36} className="mb-2 ev-icono-vacio" />

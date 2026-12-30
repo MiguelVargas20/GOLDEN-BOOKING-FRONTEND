@@ -12,7 +12,7 @@ import { useAuth } from "../../../shared/context/AuthContext";
 import { datosTipo } from "../utils/tipoHabitacion";
 import { imagenHabitacion, usarImagenDeRespaldoHabitacion } from "../utils/imagenHabitacion";
 import { useRequierePerfilCompleto } from "../../../shared/hooks/useRequirePerfilCompleto";
-import LoadingSpinner from "../../../shared/components/LoadingSpinner";
+import { EsqueletoTarjetas } from "../../../shared/components/Esqueleto";
 import Swal from "sweetalert2";
 import CampoFecha from "../../../shared/components/fechas/CampoFecha";
 import "../../../shared/styles/PanelAdmin.css";
@@ -214,7 +214,16 @@ export default function CatalogoHabitaciones() {
         }
     };
 
-    if (loading) return <LoadingSpinner />;
+    if (loading) {
+        return (
+            <div className="gb-panel">
+                <div className="gb-panel-header">
+                    <div><h1 className="gb-panel-titulo">Nuestras <span>habitaciones</span></h1></div>
+                </div>
+                <EsqueletoTarjetas cantidad={6} clase="ge-grid ch-grid" />
+            </div>
+        );
+    }
 
     return (
         <div className="gb-panel">
