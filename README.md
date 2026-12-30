@@ -1,8 +1,40 @@
 # Golden Booking — Frontend
 
+Aplicación web para reservar canchas y habitaciones de un club, con panel de administración.
+Es un proyecto de portafolio: el *Club Valle Dorado* (Bogotá, Colombia) y sus datos de contacto son ficticios.
+
+**Ver en vivo:** <https://golden-booking-frontend.vercel.app> → botón **Ver la demo sin registrarme**.
+**Backend:** [golden-booking-backend](https://github.com/MiguelVargas20/GOLDEN-BOOKING-BACKEND) (Spring Boot + MongoDB).
+
+> El servidor usa un plan gratis que se duerme si nadie entra: la primera visita puede tardar cerca de un minuto.
+
+| Entrada y cuenta demo | Espacios deportivos |
+|---|---|
+| ![Inicio de sesión](docs/capturas/login.webp) | ![Catálogo de espacios](docs/capturas/espacios.webp) |
+| **Panel del administrador (modo oscuro)** | **Reportes** |
+| ![Panel de control](docs/capturas/panel.webp) | ![Reportes de reservas](docs/capturas/reportes.webp) |
+
+Las capturas usan datos de ejemplo.
+
+## Qué se puede hacer
+- **Cliente:** reservar canchas por horas y habitaciones por noches, agregar acompañantes, cambiar la fecha o cancelar, calificar, ver eventos, consumos y membresía.
+- **Administrador:** panel con indicadores, aprobar o cancelar solicitudes, calendario semanal, reportes en Excel y PDF, recepción, espacios, habitaciones, usuarios, eventos, socios y consumos.
+- Modo claro y oscuro, avisos en tiempo real y diseño adaptado al celular. Los precios están en pesos colombianos (COP).
+
+## Cuenta de demostración
+El botón **Ver la demo sin registrarme** del login entra como cliente, sin contraseña. Es una cuenta
+compartida por todos los visitantes, por eso el backend la limita:
+- Puede ver la app como cliente, reservar (máximo 5 reservas activas) y cancelar o reprogramar.
+- No puede editar el perfil, enviar mensajes ni calificar.
+- Sus reservas se borran solas unas 24 horas después.
+
+## Tecnologías
+React 19, Vite 7, React Router 7, React Bootstrap, React Hook Form + Zod, SweetAlert2, STOMP (WebSocket) y Cypress.
+
 ## Requisitos
-- Node.js 18+
-- npm o yarn
+- Node.js 20.19 o superior (o 22.12 o superior), que es lo que pide Vite 7
+- npm
+- El [backend](https://github.com/MiguelVargas20/GOLDEN-BOOKING-BACKEND) corriendo, si quieres datos reales
 
 ## Instalación
 ```bash
@@ -29,7 +61,7 @@ npm run build
 - `vercel.json` ya trae todo lo necesario: framework Vite, salida `dist` y la regla que envía
   cualquier ruta a `index.html` (sin ella, recargar `/habitaciones/123` o abrir el enlace de
   verificar cuenta / restablecer contraseña del correo da 404).
-- Variable de entorno obligatoria en Vercel: `VITE_API_URL=https://goldenbooking-api.duckdns.org`
+- Variable de entorno obligatoria en Vercel: `VITE_API_URL=https://goldenbooking-api.onrender.com`
   (la URL HTTPS del backend; la "/" final se ignora). Vite la lee **al compilar**: después de
   cambiarla hay que volver a desplegar.
 - En el backend, `CORS_ALLOWED_ORIGINS` debe incluir la URL del frontend en Vercel.
@@ -37,7 +69,7 @@ npm run build
 ## Rutas principales
 | Ruta | Quién | Qué es |
 |---|---|---|
-| `/login`, `/register`, `/forgot` | Todos | Acceso, registro y recuperación de contraseña |
+| `/login`, `/register`, `/forgot` | Todos | Acceso (con entrada a la demo), registro y recuperación de contraseña |
 | `/home` | Todos | **Admin:** panel de control (dashboard). **Cliente:** portada |
 | `/reservas-deportivas` | Todos | Catálogo de espacios deportivos y reserva por horas |
 | `/reservas-deportivas/mis-reservas` | Todos | Mis reservas deportivas: cancelar, cambiar la fecha y calificar las finalizadas |
@@ -79,7 +111,7 @@ npm run cypress      # o abre Cypress para verlas paso a paso
 
 | Archivo | Flujo que prueba |
 |---|---|
-| `01-login` | Validaciones, credenciales incorrectas, ingreso del admin, rutas protegidas, recuperar contraseña |
+| `01-login` | Validaciones, credenciales incorrectas, ingreso del admin, cuenta demo, rutas protegidas, recuperar contraseña |
 | `02-registro` | Validaciones, contraseñas distintas, registro completo, error del servidor |
 | `03-navbar` | Menú del admin y del cliente, campana de respuestas, cerrar sesión |
 | `04-reserva-deportiva-cliente` | Catálogo, filtro, calendario y botones de hora, implementos sugeridos, hora local, error 409, cancelar |
@@ -126,6 +158,13 @@ src/
 │   ├── habitaciones/        # Catálogo, detalle, gestión, crear y tipos de habitación
 │   ├── reservasHoteleras/   # Mis reservas y gestión de reservas de hotel (admin)
 │   ├── recepcion/           # Reservar a nombre de un cliente (admin)
+│   ├── calendario/          # Ocupación semanal (admin)
+│   ├── reportes/            # Reservas e ingresos por fechas, Excel y PDF (admin)
+│   ├── eventos/             # Agenda del club y su gestión (admin)
+│   ├── membresias/          # Programa de socios
+│   ├── cargos/              # Consumos y cuentas
+│   ├── notificaciones/      # Campana del cliente
+│   ├── calificaciones/      # Estrellas y opiniones
 │   └── mensajes/            # Contacto, mis mensajes y bandeja del admin
 └── shared/                  # Lo que usan varios módulos
     ├── api/                 # apiUtils (URL base, headers, manejo de errores y sesión)
@@ -134,7 +173,7 @@ src/
     ├── hooks/               # Pendientes, avisos en vivo del admin, eventos de reservas
     ├── layout/              # Layout principal (Navbar + contenido + Footer)
     ├── styles/              # Tema (claro/oscuro), paneles, catálogos, botones y calendarios
-    └── utils/               # Fechas en hora local, formatos (es-CO), imágenes, escapeHtml
+    └── utils/               # Fechas en hora local, formatos (es-CO), imágenes, contacto del club, escapeHtml
 ```
 
 **Regla:** si algo solo lo usa un módulo, va dentro de ese módulo; si lo usan dos
