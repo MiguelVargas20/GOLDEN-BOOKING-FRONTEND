@@ -84,9 +84,9 @@ export default function Login() {
 
         <div className="rg-demo">
           <button type="button" onClick={verDemo} disabled={isSubmitting || entrandoDemo}>
-            <BsEye aria-hidden="true" /> {entrandoDemo ? "Abriendo la demo…" : "Ver la demo sin registrarme"}
+            <BsEye aria-hidden="true" /> {entrandoDemo ? "Abriendo la demo…" : "Ver la demo como cliente"}
           </button>
-          <p>Entras como cliente de prueba para recorrer la app.</p>
+          <p>Sin registro ni contraseña: entras con un clic.</p>
         </div>
       </form>
     </LayoutAuth>

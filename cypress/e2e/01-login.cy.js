@@ -48,7 +48,7 @@ describe("Inicio de sesión", () => {
       body: { id: "d1", usuario: "cuenta-demo", nombreCompleto: "Visitante Demo", roles: ["ROL_CLIENTE"], token: tokenFalso("cuenta-demo"), demo: true },
     }).as("demo");
     cy.visit(ROUTES.login);
-    cy.contains("button", "Ver la demo sin registrarme").click();
+    cy.contains("button", "Ver la demo como cliente").click();
     cy.wait("@demo");
     cy.location("pathname").should("eq", ROUTES.home);
     cy.contains("Cuenta de demostración").should("be.visible");
@@ -62,7 +62,7 @@ describe("Inicio de sesión", () => {
   it("avisa si la demo no está disponible", () => {
     cy.intercept("POST", "**/auth/demo", { statusCode: 404, body: { codigo: "NO_ENCONTRADO", error: "La cuenta de demostración no está disponible." } });
     cy.visit(ROUTES.login);
-    cy.contains("button", "Ver la demo sin registrarme").click();
+    cy.contains("button", "Ver la demo como cliente").click();
     cy.contains("La cuenta de demostración no está disponible.").should("be.visible");
     cy.location("pathname").should("eq", ROUTES.login);
   });

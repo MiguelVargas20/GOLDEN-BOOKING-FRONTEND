@@ -3,7 +3,7 @@
 Aplicación web para reservar canchas y habitaciones de un club, con panel de administración.
 Es un proyecto de portafolio: el *Club Valle Dorado* (Bogotá, Colombia) y sus datos de contacto son ficticios.
 
-**Ver en vivo:** <https://golden-booking-frontend.vercel.app> → botón **Ver la demo sin registrarme**.
+**Ver en vivo:** <https://golden-booking-frontend.vercel.app> → botón **Ver la demo como cliente**.
 **Backend:** [golden-booking-backend](https://github.com/MiguelVargas20/GOLDEN-BOOKING-BACKEND) (Spring Boot + MongoDB).
 
 > El servidor usa un plan gratis que se duerme si nadie entra: la primera visita puede tardar cerca de un minuto.
@@ -22,7 +22,7 @@ Las capturas usan datos de ejemplo.
 - Modo claro y oscuro, avisos en tiempo real y diseño adaptado al celular. Los precios están en pesos colombianos (COP).
 
 ## Cuenta de demostración
-El botón **Ver la demo sin registrarme** del login entra como cliente, sin contraseña. Es una cuenta
+El botón **Ver la demo como cliente** del login entra como cliente, sin contraseña. Es una cuenta
 compartida por todos los visitantes, por eso el backend la limita:
 - Puede ver la app como cliente, reservar (máximo 5 reservas activas) y cancelar o reprogramar.
 - No puede editar el perfil, enviar mensajes ni calificar.
