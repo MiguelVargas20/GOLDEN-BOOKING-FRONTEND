@@ -115,6 +115,8 @@ npm run test:e2e     # terminal 2: corre todas las pruebas sin ventana
 npm run cypress      # o abre Cypress para verlas paso a paso
 ```
 
+GitHub también las corre con cada push, junto con el lint y el build (`.github/workflows/pruebas.yml`).
+
 | Archivo | Flujo que prueba |
 |---|---|
 | `01-login` | Validaciones, credenciales incorrectas, ingreso del admin, cuenta demo, rutas protegidas, recuperar contraseña |
