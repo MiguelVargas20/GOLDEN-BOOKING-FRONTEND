@@ -66,6 +66,9 @@ npm run build
   (la URL HTTPS del backend; la "/" final se ignora). Vite la lee **al compilar**: después de
   cambiarla hay que volver a desplegar.
 - En el backend, `CORS_ALLOWED_ORIGINS` debe incluir la URL del frontend en Vercel.
+- `vercel.json` también envía las cabeceras de seguridad. La `Content-Security-Policy` solo deja cargar
+  lo que está en su lista: si cambia la URL del backend o agregas un servicio externo (fuentes, mapas,
+  imágenes), añádelo ahí o el navegador lo bloqueará.
 
 ## Rutas principales
 | Ruta | Quién | Qué es |
