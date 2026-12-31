@@ -30,6 +30,7 @@ export default function MiPerfil() {
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const [passwordActual, setPasswordActual] = useState("");
 
   useEffect(() => {
     if (!user?.id) return;
@@ -61,6 +62,9 @@ export default function MiPerfil() {
     onChange: (e) => setForm((f) => ({ ...f, [nombre]: e.target.value })),
   });
 
+  // Con el correo se recupera la contraseña: el servidor la pide para cambiarlo
+  const cambiaCorreo = !!form && form.correo.trim().toLowerCase() !== (perfil.email || "").toLowerCase();
+
   const guardar = async (e) => {
     e.preventDefault();
     setError(null);
@@ -76,8 +80,10 @@ export default function MiPerfil() {
         carrera: form.carrera.trim(),
         ciudad: form.ciudad.trim(),
         pais: form.pais.trim(),
+        ...(cambiaCorreo && { passwordActual }),
       });
       setPerfil(actualizado);
+      setPasswordActual("");
       Swal.fire({ title: "Perfil actualizado", icon: "success", timer: 1500, showConfirmButton: false });
     } catch (err) {
       setError(err.message || "No se pudo actualizar el perfil.");
@@ -160,6 +166,17 @@ export default function MiPerfil() {
                   <Form.Control type="tel" inputMode="tel" maxLength={15} pattern="\+?[0-9 ]{7,15}"
                     title="Entre 7 y 15 dígitos" autoComplete="tel" {...campo("telefono")} />
                 </Col>
+                {cambiaCorreo && (
+                  <Col md={7}>
+                    <Form.Label htmlFor="mp-passwordActual">Tu contraseña actual *</Form.Label>
+                    <Form.Control id="mp-passwordActual" type="password" required autoComplete="current-password"
+                      aria-describedby="mp-passwordActual-ayuda"
+                      value={passwordActual} onChange={(e) => setPasswordActual(e.target.value)} />
+                    <span id="mp-passwordActual-ayuda" className="gb-ayuda" role="status">
+                      Para cambiar el correo confirma que eres tú. Le avisaremos también al correo anterior.
+                    </span>
+                  </Col>
+                )}
               </Row>
 
               <h2 className="gb-seccion-titulo">Dirección</h2>
