@@ -4,6 +4,19 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/auth/login",
+      "has": [
+        { "type": "header", "key": "x-vercel-ip-city", "value": "(?<ciudad>.+)" },
+        { "type": "header", "key": "x-vercel-ip-country", "value": "(?<pais>.+)" }
+      ],
+      "destination": "https://goldenbooking-api.onrender.com/auth/login?ciudad=:ciudad&pais=:pais"
+    },
+    {
+      "source": "/auth/login",
+      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "(?<pais>.+)" }],
+      "destination": "https://goldenbooking-api.onrender.com/auth/login?pais=:pais"
+    },
     { "source": "/auth/:accion(login|demo|refresh|logout)", "destination": "https://goldenbooking-api.onrender.com/auth/:accion" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
