@@ -18,15 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600;700&display=swap" />
 
-    <!-- Aplica el tema guardado antes de pintar: evita el destello blanco en modo oscuro -->
-    <script>
-      (function () {
-        var guardado = null;
-        try { guardado = localStorage.getItem('theme'); } catch { /* almacenamiento bloqueado */ }
-        var oscuro = guardado ? guardado === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-bs-theme', oscuro ? 'dark' : 'light');
-      })();
-    </script>
+    <!-- Tema guardado, antes de pintar -->
+    <script src="/tema.js"></script>
   </head>
   <body>
     <div id="root"></div>
