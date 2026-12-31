@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/auth/:accion(login|demo|refresh|logout)", "destination": "https://goldenbooking-api.onrender.com/auth/:accion" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

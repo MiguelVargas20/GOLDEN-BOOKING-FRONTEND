@@ -5,15 +5,10 @@
 // de error, ahora solo se corrige aquí.
 // ═══════════════════════════════════════════════════════════
 
-// URL del backend (VITE_API_URL en .env o en Vercel). Se quita la "/" final
-// por si se configuró "https://api.com/": si no, quedaría "https://api.com//api/...".
-export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
-if (!API_URL) console.error("Falta configurar VITE_API_URL (URL del backend).");
+import { API_URL } from "./urls";
+import { getToken, renovarSesion, SesionTerminada, tokenPorVencer } from "./sesion";
 
-// Busca el token en localStorage primero (sesión "recordada"); si no está
-// ahí, en sessionStorage (sesión de esta pestaña/navegador únicamente).
-// Debe reflejar la misma lógica que obtenerStorageActivo() en AuthContext.jsx.
-const getToken = () => localStorage.getItem("token") || sessionStorage.getItem("token");
+export { API_URL };
 
 export const authHeaders = () => ({
   "Content-Type": "application/json",
@@ -35,26 +30,54 @@ export const authHeaderToken = () => ({
 export const EVENTO_SESION_INVALIDA = "gb:sesion-invalida";
 const CODIGOS_SESION_INVALIDA = ["CUENTA_INACTIVA", "SESION_EXPIRADA", "TOKEN_INVALIDO", "NO_AUTENTICADO"];
 
-/**
- * fetch() para las llamadas autenticadas a la API. Igual que fetch, pero si
- * la respuesta es un 401 de sesión invalidada dispara EVENTO_SESION_INVALIDA.
- * Lee el cuerpo sobre un clon, así quien llama puede seguir leyendo la
- * respuesta normalmente.
- */
-export const apiFetch = async (url, opciones) => {
-  const res = await fetch(url, opciones);
-  if (res.status === 401 && getToken()) {
-    try {
-      const data = await res.clone().json();
-      if (CODIGOS_SESION_INVALIDA.includes(data?.codigo)) {
-        window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA, {
-          detail: { codigo: data.codigo, mensaje: data.error },
-        }));
-      }
-    } catch {
-      // cuerpo no JSON: se deja pasar, quien llama maneja el error
+const avisarSesionInvalida = (codigo, mensaje) =>
+  window.dispatchEvent(new CustomEvent(EVENTO_SESION_INVALIDA, { detail: { codigo, mensaje } }));
+
+/** Renueva el token. false si no se pudo; si la sesión terminó, además lo avisa. */
+export const intentarRenovar = async () => {
+  try {
+    await renovarSesion();
+    return true;
+  } catch (error) {
+    if (error instanceof SesionTerminada) {
+      avisarSesionInvalida("SESION_EXPIRADA", "Tu sesión terminó. Inicia sesión de nuevo.");
     }
+    return false;
   }
+};
+
+const codigoDeError = async (res) => {
+  try {
+    return await res.clone().json(); // sobre un clon: quien llama puede seguir leyendo la respuesta
+  } catch {
+    return {}; // cuerpo no JSON: quien llama maneja el error
+  }
+};
+
+/**
+ * fetch() para las llamadas autenticadas a la API. Igual que fetch, pero mantiene la
+ * sesión: si el token está por vencer (o el backend dice que venció) lo renueva y sigue,
+ * sin que el usuario lo note. Si la sesión ya no es válida dispara EVENTO_SESION_INVALIDA.
+ */
+export const apiFetch = async (url, opciones = {}) => {
+  // El token se pone aquí, al enviar: el que trae "opciones" puede ser el anterior
+  const enviar = () => fetch(url, {
+    ...opciones,
+    headers: { ...opciones.headers, ...(getToken() && { Authorization: `Bearer ${getToken()}` }) },
+  });
+
+  if (tokenPorVencer()) await intentarRenovar();
+  let res = await enviar();
+  if (res.status !== 401 || !getToken()) return res;
+
+  let { codigo, error } = await codigoDeError(res);
+  if (codigo === "SESION_EXPIRADA") {
+    if (!(await intentarRenovar())) return res;
+    res = await enviar();
+    if (res.status !== 401) return res;
+    ({ codigo, error } = await codigoDeError(res));
+  }
+  if (CODIGOS_SESION_INVALIDA.includes(codigo)) avisarSesionInvalida(codigo, error);
   return res;
 };
 

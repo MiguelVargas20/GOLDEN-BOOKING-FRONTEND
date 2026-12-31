@@ -1,23 +1,27 @@
 import { API_URL, extraerMensajeError } from "../../../shared/api/apiUtils";
+import { CABECERA_CSRF } from "../../../shared/api/sesion";
+import { AUTH_URL } from "../../../shared/api/urls";
 
 const BASE_URL = API_URL;
 
 /**
  * Autentica a un usuario en el sistema.
  * @param {Object} data - Datos de credenciales ({ username, password }).
+ * @param {boolean} recordarme - Mantener la sesión al cerrar el navegador.
  * @returns {Promise<Object>} Respuesta JSON con el token y datos básicos del usuario si es exitoso.
  * @throws {Object} Error formateado con un mensaje amigable para el usuario.
  */
-export async function loginUsuario(data) {
+export async function loginUsuario(data, recordarme) {
     try {
       // Realiza la solicitud de inicio de sesión al backend
-        const res = await fetch(`${BASE_URL}/auth/login`, {
+        const res = await fetch(`${AUTH_URL}/auth/login`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 username: data.username,
                 password: data.password,
+                recordarme,
             }),
         });
 
@@ -48,7 +52,7 @@ export async function loginUsuario(data) {
 export async function entrarDemo() {
     let res;
     try {
-        res = await fetch(`${BASE_URL}/auth/demo`, { method: "POST", credentials: "include" });
+        res = await fetch(`${AUTH_URL}/auth/demo`, { method: "POST", credentials: "include", headers: CABECERA_CSRF });
     } catch {
         throw { message: "Error de conexión con el servidor" };
     }
@@ -164,22 +168,15 @@ export async function restablecerPassword(data) {
         throw { message: "Error de conexión con el servidor" };
     }
 }
+
 /**
- * Pide un access token (JWT) nuevo usando el refresh token guardado
- * en la cookie httpOnly — el navegador la envía solo, nunca la tocamos
- * desde JS. Se usa cuando el JWT actual expiró.
- * @returns {Promise<Object>} Respuesta con el nuevo "token".
- * @throws {Object} Si el refresh token no existe o ya expiró (hay que loguear de nuevo).
+ * Cierra la sesión en el servidor: anula el token y borra la cookie.
+ * @param {string|null} token - Token de acceso vigente.
  */
-export async function refrescarToken() {
-    const res = await fetch(`${BASE_URL}/auth/refresh`, {
+export async function cerrarSesion(token) {
+    await fetch(`${AUTH_URL}/auth/logout`, {
         method: "POST",
         credentials: "include",
+        headers: { ...CABECERA_CSRF, ...(token && { Authorization: `Bearer ${token}` }) },
     });
-
-    if (!res.ok) {
-        throw { message: await extraerMensajeError(res, "No se pudo renovar la sesión") };
-    }
-
-    return await res.json();
 }

@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import Swal from "../utils/alertas";
-import { API_URL, authHeaderToken } from "../api/apiUtils";
+import { API_URL, authHeaderToken, intentarRenovar } from "../api/apiUtils";
+import { tokenPorVencer } from "../api/sesion";
 import { useAuth } from "../context/AuthContext";
 import { avisarReservasCambiaron } from "./eventosReservas";
 import { fechaHora, fecha } from "../utils/formato";
@@ -41,7 +42,10 @@ export function useAvisosAdmin() {
       webSocketFactory: () => new SockJS(`${API_URL}/ws`),
       reconnectDelay: 10000,
       // Token fresco en cada (re)conexión: puede haberse renovado mientras tanto
-      beforeConnect: () => { client.connectHeaders = authHeaderToken(); },
+      beforeConnect: async () => {
+        if (tokenPorVencer()) await intentarRenovar();
+        client.connectHeaders = authHeaderToken();
+      },
       onConnect: () => {
         client.subscribe(TOPICO, (mensaje) => {
           let aviso;

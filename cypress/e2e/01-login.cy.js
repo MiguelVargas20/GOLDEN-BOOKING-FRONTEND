@@ -36,7 +36,7 @@ describe("Inicio de sesión", () => {
     cy.get("#lg-username").type("admin");
     cy.get("#lg-password").type("MiClaveSegura123!");
     cy.contains("button", "Ingresar").click();
-    cy.wait("@login").its("request.body").should("deep.equal", { username: "admin", password: "MiClaveSegura123!" });
+    cy.wait("@login").its("request.body").should("deep.equal", { username: "admin", password: "MiClaveSegura123!", recordarme: false });
     cy.location("pathname").should("eq", ROUTES.home);
     cy.contains("Ana Admin").should("be.visible");
     cy.contains("Administrador").should("be.visible");

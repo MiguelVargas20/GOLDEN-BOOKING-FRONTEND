@@ -65,9 +65,11 @@ npm run build
 - Variable de entorno obligatoria en Vercel: `VITE_API_URL=https://goldenbooking-api.onrender.com`
   (la URL HTTPS del backend; la "/" final se ignora). Vite la lee **al compilar**: después de
   cambiarla hay que volver a desplegar.
+- `vercel.json` reenvía `/auth/login`, `/auth/demo`, `/auth/refresh` y `/auth/logout` al backend, para que la
+  cookie de la sesión sea de esta misma web (Safari y el modo incógnito bloquean las de otros dominios).
 - En el backend, `CORS_ALLOWED_ORIGINS` debe incluir la URL del frontend en Vercel.
 - `vercel.json` también envía las cabeceras de seguridad. La `Content-Security-Policy` solo deja cargar
-  lo que está en su lista: si cambia la URL del backend o agregas un servicio externo (fuentes, mapas,
+  lo que está en su lista: si cambia la URL del backend (también está en `rewrites`) o agregas un servicio externo (fuentes, mapas,
   imágenes), añádelo ahí o el navegador lo bloqueará.
 
 ## Rutas principales
@@ -139,6 +141,7 @@ npm run cypress      # o abre Cypress para verlas paso a paso
 | `22-consumos` | Cargar a la estadía o a la cuenta de socio, consumos rápidos, cobrar al check-out, Mi cuenta |
 | `23-eventos` | Sección en el Inicio, insignia Nuevo, filtro por categoría, crear, validar horario, eliminar |
 | `24-socios` | Sugeridos y filtros, guardar reglas, asignar categoría, tarjeta Mi membresía |
+| `26-sesion` | Nada guardado en el navegador, seguir dentro al recargar, renovar sin avisar, sesión terminada, salir en otra pestaña |
 
 Los datos simulados están en `cypress/support/datos.js` y los comandos propios (`visitarComo`, `simularApiBase`, `confirmarDialogo`) en `cypress/support/commands.js`.
 

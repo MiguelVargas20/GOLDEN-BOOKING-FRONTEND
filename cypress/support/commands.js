@@ -31,12 +31,9 @@ Cypress.Commands.add("simularApiBase", (rol = "cliente") => {
  * @param {string} ruta
  */
 Cypress.Commands.add("visitarComo", (rol, ruta) => {
-  cy.visit(ruta, {
-    onBeforeLoad(win) {
-      win.localStorage.setItem("token", tokenFalso(SESIONES[rol].usuario));
-      win.localStorage.setItem("user", JSON.stringify(SESIONES[rol]));
-    },
-  });
+  // Como al recargar la página: hay marca de sesión y el backend la renueva con la cookie
+  cy.intercept("POST", "**/auth/refresh", { body: { ...SESIONES[rol], token: tokenFalso(SESIONES[rol].usuario) } }).as("renovar");
+  cy.visit(ruta, { onBeforeLoad: (win) => win.localStorage.setItem("gb-sesion", "1") });
 });
 
 /** Pulsa un botón del diálogo (SweetAlert) que está abierto. */
