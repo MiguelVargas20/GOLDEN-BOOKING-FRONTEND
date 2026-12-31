@@ -2,9 +2,10 @@
 // Las pruebas no dependen de un servidor ni de una base de datos reales.
 
 /** JWT de mentira: la app solo lee "exp" para saber si la sesión sigue viva. */
-export const tokenFalso = (usuario) => {
+export const tokenFalso = (usuario, segundos = 900) => {
   const b64 = (o) => btoa(JSON.stringify(o));
-  return `${b64({ alg: "HS256" })}.${b64({ sub: usuario, exp: Math.floor(Date.now() / 1000) + 3600 })}.firma`;
+  const iat = Math.floor(Date.now() / 1000);
+  return `${b64({ alg: "HS256" })}.${b64({ sub: usuario, iat, exp: iat + segundos })}.firma`;
 };
 
 export const SESIONES = {

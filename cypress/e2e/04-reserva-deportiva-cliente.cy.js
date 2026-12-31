@@ -97,13 +97,14 @@ describe("Reserva deportiva (cliente)", () => {
   });
 
   it("cancela una reserva propia desde Mis reservas", () => {
-    cy.intercept("GET", "**/api/reservas/deporte/mis-reservas", { body: [reservaDeporte({ estado: "CONFIRMADA" })] }).as("mias");
-    cy.intercept("PATCH", "**/api/reservas/deporte/rd1/cancelar*", { body: reservaDeporte({ estado: "CANCELADA" }) }).as("cancelar");
+    // La lista cambia solo al cancelar: en desarrollo React la pide dos veces
+    let reserva = { estado: "CONFIRMADA" };
+    cy.intercept("GET", "**/api/reservas/deporte/mis-reservas", (req) => req.reply([reservaDeporte(reserva)]));
+    cy.intercept("PATCH", "**/api/reservas/deporte/rd1/cancelar*", (req) => {
+      reserva = { estado: "CANCELADA", canceladaPor: "CLIENTE" };
+      req.reply(reservaDeporte(reserva));
+    }).as("cancelar");
     cy.visitarComo("cliente", ROUTES.misReservasDeporte);
-    cy.wait("@mias");
-    cy.intercept("GET", "**/api/reservas/deporte/mis-reservas", {
-      body: [reservaDeporte({ estado: "CANCELADA", canceladaPor: "CLIENTE" })],
-    });
     cy.contains("tr", "Cancha de Tenis 1").contains("button", "Cancelar").click();
     cy.dialogoDice("¿Cancelar esta reserva?");
     cy.get(".swal2-textarea").type("Cambio de planes");

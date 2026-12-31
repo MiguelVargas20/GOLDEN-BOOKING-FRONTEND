@@ -33,6 +33,7 @@ describe("Notificaciones del cliente (campana)", () => {
     cy.intercept("PATCH", "**/api/notificaciones/leidas", { body: { marcadas: 2 } }).as("todas");
     cy.visitarComo("cliente", ROUTES.contactos);
     cy.get("button[aria-label='Notificaciones']").click();
+    cy.get(".cn-item.no-leida").should("have.length", 2); // que ya haya llegado la lista
     cy.contains("button", "Marcar todas como leídas").click();
     cy.wait("@todas");
     cy.get(".cn-item.no-leida").should("have.length", 0);
